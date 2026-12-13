@@ -1,0 +1,56 @@
+{% extends "workspace/_layout.html" %}
+{% block workspace %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <ul class="nav nav-pills">
+    {% for key, label in sides.items() %}
+    <li class="nav-item">
+      <a class="nav-link py-1 {{ 'active' if side == key }}" href="{{ url_for('workspace.results_page', sd=run.sd, side=key, status=status_filter or None) }}">
+        {{ label }} <span class="badge text-bg-light ms-1">{{ figures.trades.get(key, 0) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% set open_total = open_counts.values()|sum %}
+  <span id="open-badge" class="badge border {{ 'bg-warning-subtle text-warning-emphasis border-warning-subtle' if open_total else 'bg-success-subtle text-success-emphasis border-success-subtle' }} ms-2"
+        title="{% for s, n in open_counts.items() %}{{ s }} {{ n }}{{ ' · ' if not loop.last }}{% endfor %}">
+    {{ open_total }} not finalised
+  </span>
+  <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
+    <label class="visually-hidden" for="status-filter">Status</label>
+    <select id="status-filter" class="form-select form-select-sm w-auto">
+      <option value="">Status: all</option>
+    </select>
+    <div class="form-check form-switch m-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="open-only" {{ 'checked' if request.args.get('open') }}>
+      <label class="form-check-label small" for="open-only">Not finalised only</label>
+    </div>
+    <input id="quick-filter" type="search" class="form-control form-control-sm w-auto" placeholder="Search" aria-label="Search">
+    <button id="export-csv" type="button" class="btn btn-sm btn-outline-secondary">Export CSV</button>
+    {% if has_result_file %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('workspace.download_result', sd=run.sd) }}">Result file</a>
+    {% endif %}
+    {% if has_pnr %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('workspace.download_pnr_with_finals', sd=run.sd) }}">P&amp;R with finals</a>
+    {% endif %}
+  </div>
+</div>
+<div id="results-grid" class="ag-theme-quartz grid-tall" data-status="{{ status_filter or '' }}"
+     data-url="{{ url_for('api.trades', sd=run.sd, side=side) }}"
+     data-detail-url="{{ url_for('api.trade_detail', sd=run.sd, side=side, trans_number='__TR__') }}"
+     data-final-url="{{ url_for('workspace.save_final', sd=run.sd, side=side, trans_number='__TR__') }}"
+     data-can-decide="{{ 'true' if can_decide else 'false' }}"
+     data-csv-name="{{ sides[side] }} - SD {{ run.sd|sd }}.csv"></div>
+
+<div class="offcanvas offcanvas-end detail-panel" tabindex="-1" id="detail-panel" aria-labelledby="detail-title">
+  <div class="offcanvas-header border-bottom">
+    <h2 class="offcanvas-title h5" id="detail-title">Match detail</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body" id="detail-body"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/ag-grid/ag-grid-community.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}

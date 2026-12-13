@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}SD {{ run.sd|sd }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/ag-grid/ag-grid.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/ag-grid/ag-theme-quartz.css') }}">
+{% endblock %}
+{% block content %}
+<div class="workspace-header d-flex flex-wrap align-items-center gap-3 mb-3">
+  <a class="link-secondary text-decoration-none" href="{{ url_for('runs.index') }}">&larr; Runs</a>
+  <h1 class="h4 m-0">SD {{ run.sd|sd }}</h1>
+  {{ status_badge(run.status) }}
+  <span class="text-muted small">
+    Balance difference:
+    {% if run.sgd_difference is not none or run.usd_difference is not none %}
+      SGD {{ run.sgd_difference|money if run.sgd_difference is not none else '—' }} ·
+      USD {{ run.usd_difference|money if run.usd_difference is not none else '—' }}
+    {% else %}available after close{% endif %}
+  </span>
+  {% if engine_run and figures.dealer_mapping_version %}
+  <span class="text-muted small ms-auto">Mapping v{{ figures.dealer_mapping_version }}</span>
+  {% endif %}
+</div>
+{% if progress %}
+<div class="flow-bar d-flex flex-wrap align-items-center gap-3 mb-3">
+  <ol class="flow-steps list-unstyled d-flex flex-wrap align-items-center m-0">
+    {% for step in progress.steps %}
+    {% set is_current = progress.current and progress.current.key == step.key %}
+    <li class="flow-step {{ 'done' if step.done else ('current' if is_current else 'todo') }}">
+      <a href="{{ url_for(tab_endpoints[step.tab], sd=run.sd) }}" class="text-decoration-none">
+        <span class="flow-icon" aria-hidden="true">{{ '✓' if step.done else loop.index }}</span>
+        <span class="flow-label">{{ step.label }}</span>
+        {% if step.detail %}<span class="flow-detail">{{ step.detail }}</span>{% endif %}
+        <span class="visually-hidden">{{ 'done' if step.done else ('current step' if is_current else 'to do') }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if progress.action %}
+  <a class="btn btn-sm btn-primary ms-auto flow-next" id="next-step" href="{{ url_for(tab_endpoints[progress.action_tab], sd=run.sd, **(progress.action_query or {})) }}">Next: {{ progress.action }} &rarr;</a>
+  {% elif progress.waiting %}
+  <span class="ms-auto small text-muted flow-next">{{ progress.waiting }}</span>
+  {% endif %}
+</div>
+{% endif %}
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'inputs' }}" href="{{ url_for('workspace.inputs_page', sd=run.sd) }}">Inputs</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'results' }}" href="{{ url_for('workspace.results_page', sd=run.sd) }}">Results</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'sources' }}" href="{{ url_for('workspace.sources', sd=run.sd) }}">Sources</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'late' }}" href="{{ url_for('workspace.late', sd=run.sd) }}">Late payments</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'close' }}" href="{{ url_for('workspace.close_page', sd=run.sd) }}">Close &amp; downloads</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'outstanding' }}" href="{{ url_for('workspace.outstanding_page', sd=run.sd) }}">Outstanding</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'review' }}" href="{{ url_for('workspace.review_page', sd=run.sd) }}">Review</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'audit' }}" href="{{ url_for('workspace.audit_page', sd=run.sd) }}">Audit trail</a></li>
+</ul>
+{% if editor %}
+<div class="alert alert-info py-2 small editor-banner">{{ editor.user.display_name }} is editing this SD (since {{ editor.acquired_at|local_dt('%H:%M') }})</div>
+{% endif %}
+{% if run.status == 'returned' and run.return_comment %}
+<div class="alert alert-warning py-2 small">Returned: {{ run.return_comment }}</div>
+{% endif %}
+{% if tab in ('inputs', 'review', 'audit') %}
+  {% block inputs %}{% endblock %}
+{% elif engine_run %}
+  {% block workspace %}{% endblock %}
+{% else %}
+  <p class="text-muted">No matching result</p>
+{% endif %}
+{% endblock %}

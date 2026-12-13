@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% macro csv_link(name) -%}
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('reports.export', name=name, **query) }}">CSV</a>
+{%- endmacro %}
+{% macro legend(names) -%}
+  <ul class="chart-legend list-unstyled d-flex flex-wrap gap-3 small mb-1">
+    {% for name in names %}<li><span class="legend-swatch legend-swatch-{{ loop.index }}"></span>{{ name }}</li>{% endfor %}
+  </ul>
+{%- endmacro %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+  <h1 class="h4 m-0">Reports</h1>
+  <nav class="small d-flex gap-3" aria-label="Reports">
+    <a href="#delays">CNR and DNR trades</a>
+    <a href="#trend">Matching trend</a>
+    <a href="#dealers">Dealer exceptions</a>
+    <a href="#controls">Controls</a>
+  </nav>
+</div>
+
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-4 report-filters">
+  <div class="btn-group btn-group-sm" role="group" aria-label="Date range">
+    {% for key, label in presets %}
+    <a class="btn btn-outline-secondary {{ 'active' if period.preset == key }}" {{ 'aria-current=true' if period.preset == key }} href="{{ url_for('reports.index', preset=key) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div>
+    <label class="form-label small mb-1" for="r-from">SD from</label>
+    <input id="r-from" type="date" name="from" value="{{ period.start.isoformat() if period.start else '' }}" class="form-control form-control-sm">
+  </div>
+  <div>
+    <label class="form-label small mb-1" for="r-to">SD to</label>
+    <input id="r-to" type="date" name="to" value="{{ period.end.isoformat() if period.end else '' }}" class="form-control form-control-sm">
+  </div>
+  <button class="btn btn-sm btn-outline-secondary" type="submit">Apply</button>
+  <span class="text-muted small ms-1" id="period-label">{{ period.label }}</span>
+</form>
+
+<div id="report-data" hidden data-charts='{{ charts|tojson }}'></div>
+
+{# ------------------------------------------------------------ US-34 #}
+{% macro trade_table(items, resolved) -%}
+<div class="table-responsive report-scroll">
+  <table class="table table-sm small align-middle report-table">
+    <thead class="table-light"><tr>
+      <th>Type</th><th>Transaction Nb</th><th>Dealer</th><th>Fund</th><th>Currency</th><th class="text-end">Amount</th>
+      <th>TD</th><th>SD</th>{% if resolved %}<th>Resolved</th>{% endif %}<th class="text-end">Business days late</th>{% if not resolved %}<th>Comments</th>{% endif %}
+    </tr></thead>
+    <tbody>
+      {% for d in items %}
+      <tr>
+        <td><span class="badge border {{ 'badge-cnr' if d.kind == cnr else 'badge-dnr' }}">{{ d.kind }}</span></td>
+        <td>{{ d.trans_number }}</td>
+        <td><div>{{ d.dealer or '—' }}</div>{% if d.dealer_name %}<div class="text-muted">{{ d.dealer_name }}</div>{% endif %}</td>
+        <td>{{ d.fund }}</td>
+        <td>{{ d.currency }}</td>
+        <td class="text-end">{{ d.amount|money }}</td>
+        <td class="text-nowrap">{{ d.td|sd if d.td else '—' }}</td>
+        <td class="text-nowrap">{{ d.sd|sd if d.sd else '—' }}</td>
+        {% if resolved %}<td class="text-nowrap">{{ d.resolved_on|sd }}</td>{% endif %}
+        <td class="text-end fw-semibold">{{ d.days_late if d.days_late is not none else '—' }}</td>
+        {% if not resolved %}<td class="report-comment">{{ d.comments }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+<section class="card mb-4" id="delays" aria-labelledby="delays-title">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h6 m-0" id="delays-title">CNR and DNR trades</h2>
+      {% if delays.report %}
+      <span class="text-muted small">{{ delays.source }} report · SD {{ delays.report_run.sd|sd }}</span>
+      <span class="ms-auto">{{ csv_link('cnr-dnr') }}</span>
+      {% endif %}
+    </div>
+    {% if not delays.report %}
+    <p class="text-muted m-0">No Outstanding Report in this range</p>
+    {% else %}
+    <div class="row g-3 mb-3 stat-row">
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Open CNR</div><div class="stat-value">{{ delays.count(cnr) }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Open DNR</div><div class="stat-value">{{ delays.count(dnr) }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Longest open (business days)</div><div class="stat-value">{{ delays.longest if delays.longest is not none else '—' }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Resolved</div><div class="stat-value">{{ delays.resolved|length }}</div><div class="stat-note">{% if delays.average_resolved is not none %}Average {{ delays.average_resolved }} business days late{% else %}&nbsp;{% endif %}</div></div></div>
+    </div>
+    <h3 class="h6 small fw-semibold">Open on SD {{ delays.report_run.sd|sd }} <span class="text-muted fw-normal">{{ delays.open|length }}</span></h3>
+    {% if delays.open %}{{ trade_table(delays.open, false) }}{% else %}<p class="text-muted small">None</p>{% endif %}
+    <h3 class="h6 small fw-semibold mt-3">Resolved <span class="text-muted fw-normal">{{ delays.resolved|length }}</span></h3>
+    {% if delays.resolved %}{{ trade_table(delays.resolved, true) }}{% else %}<p class="text-muted small m-0">None</p>{% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------ US-35 #}
+<section class="card mb-4" id="trend" aria-labelledby="trend-title">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h6 m-0" id="trend-title">Matching trend</h2>
+      {% if points %}<span class="ms-auto">{{ csv_link('trend') }}</span>{% endif %}
+    </div>
+    {% if not points %}
+    <p class="text-muted m-0">No matching result in this range</p>
+    {% else %}
+    <h3 class="h6 small fw-semibold">Exceptions per SD</h3>
+    <div class="chart-box chart-box-md"><canvas id="exceptions-chart" role="img" aria-label="Exceptions per SD"></canvas></div>
+    <div class="table-responsive report-scroll mt-3">
+      <table class="table table-sm small align-middle report-table">
+        <thead class="table-light"><tr><th>SD</th><th>Status</th><th class="text-end">Trades</th><th class="text-end">Auto-matched</th><th class="text-end">%</th><th class="text-end">Exceptions</th><th>By program result</th><th class="text-end">Late payments</th><th class="text-end">SGD difference</th><th class="text-end">USD difference</th></tr></thead>
+        <tbody>
+          {% for t in points|reverse %}
+          <tr>
+            <td class="text-nowrap"><a href="{{ url_for('workspace.results_page', sd=t.run.sd) }}">{{ t.run.sd|sd }}</a></td>
+            <td>{{ t.run.status|capitalize }}</td>
+            <td class="text-end">{{ t.trades }}</td>
+            <td class="text-end">{{ t.reconciled }}</td>
+            <td class="text-end">{{ t.rate }}</td>
+            <td class="text-end">{{ t.exceptions }}</td>
+            <td class="text-muted">{% for k, n in t.by_result.items() %}{{ k }} {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</td>
+            <td class="text-end">{{ t.late }}</td>
+            <td class="text-end {{ 'text-danger' if t.sgd_difference }}">{{ t.sgd_difference|money if t.sgd_difference is not none else '—' }}</td>
+            <td class="text-end {{ 'text-danger' if t.usd_difference }}">{{ t.usd_difference|money if t.usd_difference is not none else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------ US-36 #}
+<section class="card mb-4" id="dealers" aria-labelledby="dealers-title">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h6 m-0" id="dealers-title">Dealer exceptions</h2>
+      {% if ranked %}<span class="ms-auto">{{ csv_link('dealers') }}</span>{% endif %}
+    </div>
+    {% if not ranked %}
+    <p class="text-muted m-0">No exceptions in this range</p>
+    {% else %}
+    <div class="row g-4">
+      <div class="col-lg-5">
+        {{ legend(['Exceptions', 'Late payments']) }}
+        <div class="chart-box" id="dealers-box"><canvas id="dealers-chart" role="img" aria-label="Top 10 dealers by exceptions and late payments"></canvas></div>
+      </div>
+      <div class="col-lg-7">
+        <div class="table-responsive report-scroll">
+          <table class="table table-sm small align-middle report-table">
+            <thead class="table-light"><tr><th>Dealer</th><th class="text-end">Trades</th><th class="text-end">Exceptions</th><th class="text-end">%</th><th class="text-end">Late payments</th><th class="text-end">CNR / DNR</th><th class="text-end">Avg days late</th></tr></thead>
+            <tbody>
+              {% for d in ranked %}
+              <tr title="{% for s, n in d.by_status.most_common() %}{{ s }}: {{ n }}{{ '; ' if not loop.last }}{% endfor %}">
+                <td><div>{{ d.account }}</div>{% if d.name %}<div class="text-muted">{{ d.name }}</div>{% endif %}</td>
+                <td class="text-end">{{ d.trades }}</td>
+                <td class="text-end">{{ d.exceptions }}</td>
+                <td class="text-end">{{ d.share if d.share is not none else '' }}</td>
+                <td class="text-end">{{ d.late }}</td>
+                <td class="text-end">{{ d.delayed|length or '' }}</td>
+                <td class="text-end">{{ d.average_late if d.average_late is not none else '' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------ US-37 #}
+<section class="card mb-4" id="controls" aria-labelledby="controls-title">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h6 m-0" id="controls-title">Controls</h2>
+      {% if controls.rows %}<span class="ms-auto">{{ csv_link('controls') }}</span>{% endif %}
+    </div>
+    {% if not controls.rows %}
+    <p class="text-muted m-0">No SD in this range</p>
+    {% else %}
+    <div class="row g-3 mb-3 stat-row">
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Manual changes</div><div class="stat-value">{{ controls.manual_changes }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Overrides</div><div class="stat-value">{{ controls.overrides }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Returned by the checker</div><div class="stat-value">{{ controls.returns }}</div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-label">Median hours to lock</div><div class="stat-value">{{ controls.median_hours if controls.median_hours is not none else '—' }}</div><div class="stat-note">{{ controls.locked }} of {{ controls.rows|length }} SDs locked</div></div></div>
+    </div>
+    <div class="table-responsive report-scroll">
+      <table class="table table-sm small align-middle report-table">
+        <thead class="table-light"><tr><th>SD</th><th>Status</th><th class="text-end">Manual changes</th><th class="text-end">Overrides</th><th class="text-end">Returns</th><th class="text-end">Outstanding changes</th><th>Matching started</th><th>Locked</th><th class="text-end">Hours to lock</th></tr></thead>
+        <tbody>
+          {% for r in controls.rows|reverse %}
+          <tr>
+            <td class="text-nowrap"><a href="{{ url_for('workspace.audit_page', sd=r.run.sd) }}">{{ r.run.sd|sd }}</a></td>
+            <td>{{ r.run.status|capitalize }}</td>
+            <td class="text-end">{{ r.manual_changes }}</td>
+            <td class="text-end">{{ r.overrides }}</td>
+            <td class="text-end">{{ r.returns }}</td>
+            <td class="text-end">{{ r.outstanding_changes if r.outstanding_changes is not none else '—' }}</td>
+            <td class="text-nowrap">{{ r.started_at|local_dt }}</td>
+            <td class="text-nowrap">{{ r.run.locked_at|local_dt }}</td>
+            <td class="text-end">{{ r.hours_to_lock if r.hours_to_lock is not none else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if points or ranked %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endif %}
+{% endblock %}

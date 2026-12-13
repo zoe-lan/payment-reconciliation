@@ -1,0 +1,28 @@
+# Top-level runtime dependencies. The pinned versions live in requirements.txt,
+# generated from this file with pip freeze.
+
+# Web application
+Flask>=3.1
+Flask-Login>=0.6.3
+Flask-WTF>=1.2
+Flask-SQLAlchemy>=3.1
+Flask-Migrate>=4.0
+SQLAlchemy>=2.1.10
+pydantic>=2.7
+python-dotenv>=1.0
+tzdata>=2024.1
+gunicorn>=23.0
+
+# Background jobs
+celery>=5.5
+redis>=5.0
+
+# PostgreSQL driver (demo and server environments)
+psycopg[binary]>=3.3.10
+
+# Reconciliation engine
+pandas>=3.1.2
+numpy>=2.0
+openpyxl>=3.1
+xlrd>=2.0
+pdfplumber>=0.11

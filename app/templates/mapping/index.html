@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Mapping{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/ag-grid/ag-grid.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/ag-grid/ag-theme-quartz.css') }}">
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+  <h1 class="h4 m-0">Mapping</h1>
+  <ul class="nav nav-pills">
+    {% for k, label in kinds.items() %}
+    <li class="nav-item"><a class="nav-link py-1 {{ 'active' if k == kind }}" href="{{ url_for('mapping.index', kind=k.value) }}">{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+  {% if active %}
+  <span class="badge border bg-success-subtle text-success-emphasis border-success-subtle">Active v{{ active.version_no }}</span>
+  <span class="text-muted small">{{ (active.activated_at or active.uploaded_at)|local_dt('%d %b %Y') }}</span>
+  {% endif %}
+  {% if can_change %}
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('mapping.upload', kind=kind.value) }}" class="d-flex gap-2 ms-auto mapping-upload">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="file" name="file" accept=".xlsx,.xlsm" class="form-control form-control-sm" aria-label="New version of {{ kinds[kind] }}" required>
+    <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Upload new version</button>
+  </form>
+  {% endif %}
+</div>
+
+{% macro change_values(changed) -%}
+  {%- for col, pair in changed.items() -%}
+  <div><span class="text-muted">{{ col }}:</span> {% if pair[0] is not none and pair[0] != '' %}<span class="text-decoration-line-through text-muted">{{ pair[0] }}</span> → {% endif %}{{ pair[1] if pair[1] is not none else '—' }}</div>
+  {%- endfor -%}
+{%- endmacro %}
+{% set action_labels = {'add': 'Added', 'edit': 'Edited', 'delete': 'Deleted'} %}
+
+{% if pending %}
+<div class="card pending-version mb-3" id="pending-version">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3 py-2">
+    <span class="badge input-status input-check">{{ 'Waiting for approval' if needs_checker else 'Waiting for activation' }}</span>
+    <span class="fw-semibold">v{{ pending.version_no }}</span>
+    <span class="small">{{ pending.input_file.original_name }}</span>
+    <span class="small text-muted">{{ pending.uploaded_by.display_name if pending.uploaded_by else '' }} · {{ pending.uploaded_at|local_dt('%d %b %H:%M') }}</span>
+    <span class="small" title="{{ summary_detail(pending) }}">{{ summary(pending) }}</span>
+    {% set details = summary_detail(pending) %}
+    {% if details %}<span class="small text-muted">({{ details }})</span>{% endif %}
+    <a class="small" href="{{ url_for('mapping.index', kind=kind.value, version=pending.id) }}">View</a>
+    <div class="ms-auto d-flex gap-2 align-items-start">
+    {% if needs_checker %}
+      {% if can_approve %}
+      <form method="post" action="{{ url_for('mapping.activate', version_id=pending.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-success" id="approve-mapping">Approve</button>
+      </form>
+      <form method="post" action="{{ url_for('mapping.discard', version_id=pending.id) }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="form-control form-control-sm" name="comment" maxlength="2000" placeholder="Comment" aria-label="Comment" required>
+        <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Return</button>
+      </form>
+      {% elif pending.uploaded_by_id == current_user.id %}
+      <form method="post" action="{{ url_for('mapping.discard', version_id=pending.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Withdraw</button>
+      </form>
+      {% endif %}
+    {% elif can_change %}
+      <form method="post" action="{{ url_for('mapping.discard', version_id=pending.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Discard</button>
+      </form>
+      <form method="post" action="{{ url_for('mapping.activate', version_id=pending.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-primary">Activate</button>
+      </form>
+    {% endif %}
+    </div>
+  </div>
+  {% if pending_changes or pending_rows %}
+  <div class="table-responsive border-top">
+  <table class="table table-sm align-middle small m-0 mapping-changes">
+    <thead class="table-light"><tr><th>Sheet</th><th>Row</th><th>Change</th><th>Values</th><th>Reason</th><th>By</th></tr></thead>
+    <tbody>
+    {% for c in pending_changes %}
+      <tr><td>{{ c.sheet }}</td><td>{{ c.row or 'new' }}</td><td><span class="badge text-bg-light border">{{ action_labels[c.action] }}</span></td>
+        <td>{{ change_values(c.changed) }}</td><td>{{ c.reason or '' }}</td><td>{{ c.by }}</td></tr>
+    {% endfor %}
+    {% for r in pending_rows %}
+      <tr><td>{{ r.sheet }}</td><td></td><td><span class="badge text-bg-light border">{{ r.change }}</span></td>
+        <td>{% for k, v in r['values'].items() if v is not none and k %}<span class="me-2"><span class="text-muted">{{ k }}:</span> {{ v }}</span>{% endfor %}</td><td></td><td></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if draft %}
+<form method="post" action="{{ url_for('mapping.draft_submit', kind=kind.value) }}" class="card mb-3 mapping-draft" id="mapping-draft">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="card-header d-flex align-items-center gap-2">
+    <span class="fw-semibold">Draft changes</span><span class="text-muted">· {{ draft|length }}</span>
+    {% if current_user.has_role('maker') %}
+    <div class="ms-auto d-flex gap-2">
+      <button class="btn btn-sm btn-outline-secondary" formaction="{{ url_for('mapping.draft_discard', kind=kind.value) }}">Discard draft</button>
+      <button class="btn btn-sm btn-primary" id="submit-mapping">Submit for approval</button>
+    </div>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle small m-0 mapping-changes">
+    <thead class="table-light"><tr><th>Sheet</th><th>Row</th><th>Change</th><th>Values</th><th class="w-25">Reason</th><th></th></tr></thead>
+    <tbody>
+    {% for change, c in draft %}
+      <tr>
+        <td>{{ c.sheet }}</td><td>{{ c.row or 'new' }}</td>
+        <td><span class="badge text-bg-light border">{{ action_labels[c.action] }}</span></td>
+        <td>{{ change_values(c.changed) if c.changed else '—' }}</td>
+        <td>{% if current_user.has_role('maker') %}<input class="form-control form-control-sm" name="reason-{{ change.id }}" maxlength="2000" value="{{ change.reason or '' }}" aria-label="Reason">{% else %}{{ change.reason or '' }}{% endif %}</td>
+        <td class="text-end">{% if current_user.has_role('maker') %}<button class="btn btn-link btn-sm p-0" formaction="{{ url_for('mapping.draft_undo', kind=kind.value, change_id=change.id) }}">Undo</button>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</form>
+{% endif %}
+
+{% if not versions %}
+<p class="text-muted">No version</p>
+{% else %}
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Versions</h2>
+      <table class="table table-sm align-middle m-0">
+        <thead><tr><th>Version</th><th>Date</th><th>By</th><th>Summary</th><th></th></tr></thead>
+        <tbody>
+        {% for v in versions %}
+          <tr class="{{ 'table-active' if shown and v.id == shown.id }}">
+            <td><a href="{{ url_for('mapping.index', kind=kind.value, version=v.id) }}">v{{ v.version_no }}</a>
+              {% if v.status == 'active' %}<span class="badge border bg-success-subtle text-success-emphasis border-success-subtle ms-1">Active</span>
+              {% elif v.status == 'pending' %}<span class="badge input-status input-check ms-1">Pending</span>
+              {% elif v.status == 'rejected' %}<span class="badge input-status input-none ms-1" title="{{ (v.validation or {}).get('comment') or '' }}">Returned</span>{% endif %}
+              {% if (v.validation or {}).get('source') == 'web' %}<span class="badge text-bg-light border ms-1">Web</span>{% endif %}</td>
+            <td>{{ v.uploaded_at|local_dt('%d %b') }}</td>
+            <td>{{ v.uploaded_by.display_name if v.uploaded_by else '—' }}</td>
+            <td class="small" title="{{ summary_detail(v) }}">{{ summary(v) }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('mapping.download', version_id=v.id) }}">Download</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-xl-8">
+    {% if shown %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="fw-semibold">v{{ shown.version_no }}</span>
+      <ul class="nav nav-tabs flex-grow-1">
+        {% for name in sheet_names %}
+        <li class="nav-item"><a class="nav-link py-1 px-2 small {{ 'active' if name == sheet }}" href="{{ url_for('mapping.index', kind=kind.value, version=shown.id, sheet=name, edit=1 if editing else none) }}">{{ name }}</a></li>
+        {% endfor %}
+      </ul>
+      <input id="quick-filter" type="search" class="form-control form-control-sm w-auto" placeholder="Search" aria-label="Search">
+      {% if editing %}
+        {% if sheet not in not_editable_sheets %}
+        <button type="button" class="btn btn-sm btn-outline-primary" id="add-row">Add row</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" id="delete-row">Delete row</button>
+        {% endif %}
+        <a class="btn btn-sm btn-primary" href="{{ url_for('mapping.index', kind=kind.value, sheet=sheet) }}">Done</a>
+      {% elif can_edit and shown.id == active.id %}
+        <a class="btn btn-sm btn-outline-primary" id="edit-mapping" href="{{ url_for('mapping.index', kind=kind.value, sheet=sheet, edit=1) }}">Edit</a>
+      {% endif %}
+    </div>
+    {% if editing %}
+    <div class="small text-danger mb-1" id="edit-error" role="alert"></div>
+    <div id="edit-grid" class="ag-theme-quartz grid-tall"
+         data-sheet="{{ sheet }}"
+         data-editable="{{ 'false' if sheet in not_editable_sheets else 'true' }}"
+         data-url="{{ url_for('mapping.draft_sheet', kind=kind.value, sheet=sheet) }}"
+         data-cell-url="{{ url_for('mapping.draft_cell', kind=kind.value) }}"
+         data-rows-url="{{ url_for('mapping.draft_add_row', kind=kind.value) }}"
+         data-delete-url="{{ url_for('mapping.draft_delete_row', kind=kind.value) }}"></div>
+    {% elif sheet_index is not none %}
+    <div id="sheet-grid" class="ag-theme-quartz grid-tall" data-url="{{ url_for('api.mapping_sheet', version_id=shown.id, index=sheet_index) }}"></div>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/ag-grid/ag-grid-community.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sheet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mapping_edit.js') }}"></script>
+{% endblock %}

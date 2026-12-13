@@ -1,0 +1,27 @@
+{% from "_macros.html" import status_badge %}
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle m-0">
+  <thead><tr>
+    <th>SD</th><th>Status</th><th>Maker</th><th>Checker</th>
+    <th class="text-end">Trades Red / Sub</th><th class="text-end">Not finalised</th>
+    <th class="text-end">Balance difference SGD / USD</th><th>Mapping</th><th>Last updated</th>
+  </tr></thead>
+  <tbody>
+  {% for run, f in recent %}
+    <tr>
+      <td><a href="{{ url_for('workspace.workspace', sd=run.sd) }}">{{ run.sd|sd }}</a></td>
+      <td>{{ status_badge(run.status) }}</td>
+      <td>{{ run.maker.display_name if run.maker else '—' }}</td>
+      <td>{{ run.checker.display_name if run.checker else '—' }}</td>
+      <td class="text-end">{{ f.trades.get('RED', 0) }} / {{ f.trades.get('SUB', 0) }}</td>
+      <td class="text-end">{{ f.not_finalised }}</td>
+      <td class="text-end">{{ run.sgd_difference|money or '—' }} / {{ run.usd_difference|money or '—' }}</td>
+      <td>{{ 'v' ~ f.dealer_mapping_version if f.dealer_mapping_version else '—' }}</td>
+      <td>{{ run.updated_at|local_dt }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="text-muted">No runs</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

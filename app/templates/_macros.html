@@ -1,0 +1,24 @@
+{% macro field(f, type=None, autofocus=false, autocomplete=None) -%}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {% set attrs = {'class': 'form-control' ~ (' is-invalid' if f.errors else '')} %}
+  {% if autofocus %}{% set _ = attrs.update({'autofocus': true}) %}{% endif %}
+  {% if autocomplete %}{% set _ = attrs.update({'autocomplete': autocomplete}) %}{% endif %}
+  {{ f(**attrs) }}
+  {% for error in f.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="badge status-badge status-{{ status }}">{{ status|capitalize }}</span>
+{%- endmacro %}
+
+{% macro program_status(status, colours) -%}
+{% set c = colours.get(status, {}) %}
+<span class="badge program-status" style="background:#{{ c.fill or 'FFFFFF' }};color:#{{ c.font or '000000' }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro fill_style(colour) -%}
+{% set screen = colour|screen_fill %}
+{% if screen %}style="background:#{{ screen }}"{% endif %}
+{%- endmacro %}

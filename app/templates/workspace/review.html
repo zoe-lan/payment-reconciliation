@@ -1,0 +1,161 @@
+{% extends "workspace/_layout.html" %}
+{% block inputs %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    {% set done = conditions|selectattr('ok')|list|length %}
+    <section class="card mb-3 submit-card">
+      <div class="card-header d-flex align-items-center">
+        <span class="fw-semibold">Before submitting</span>
+        <span class="ms-auto badge border {{ 'bg-success-subtle text-success-emphasis border-success-subtle' if done == conditions|length else 'bg-warning-subtle text-warning-emphasis border-warning-subtle' }}">{{ done }} of {{ conditions|length }} done</span>
+      </div>
+      <ul class="list-group list-group-flush review-conditions">
+        {% for c in conditions %}
+        <li class="list-group-item d-flex gap-2 {{ 'done' if c.ok else 'not-done' }}">
+          <span class="condition-icon {{ 'ok' if c.ok else 'no' }}" aria-label="{{ 'Done' if c.ok else 'Not done' }}">{{ '✓' if c.ok else '✗' }}</span>
+          <div class="small">
+            <div class="condition-label">{{ c.label }}</div>
+            {% if not c.ok %}
+            <div class="text-muted">{{ c.detail }}{% if c.tab != 'review' %} · <a href="{{ url_for(tab_endpoints[c.tab], sd=run.sd) }}">Open</a>{% endif %}</div>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if run.status in ('closed', 'returned', 'processed') and current_user.has_role('maker') %}
+      <div class="card-body">
+        <form method="post" action="{{ url_for('workspace.submit_run', sd=run.sd) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary" id="submit-run" {{ '' if can_submit else 'disabled' }}>Submit for review</button>
+        </form>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card mb-3">
+      <div class="card-header fw-semibold">Status</div>
+      <div class="card-body small">
+        <div>{{ run.status|capitalize }}</div>
+        {% if run.maker %}<div class="text-muted">Maker: {{ run.maker.display_name }}{% if run.submitted_at %} · submitted {{ run.submitted_at|local_dt }}{% endif %}</div>{% endif %}
+        {% if run.checker %}<div class="text-muted">Checker: {{ run.checker.display_name }}{% if run.locked_at %} · locked {{ run.locked_at|local_dt }}{% endif %}</div>{% endif %}
+        {% if official %}
+        <a class="btn btn-sm btn-outline-secondary mt-2" href="{{ url_for('workspace.download_official', sd=run.sd) }}">{{ official.validation.name }}</a>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if allowed.approve or allowed['return'] %}
+    <section class="card mb-3">
+      <div class="card-header fw-semibold">Decision</div>
+      <div class="card-body">
+        {% if allowed.approve %}
+        <form method="post" action="{{ url_for('workspace.approve_run', sd=run.sd) }}" class="mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-success btn-sm" id="approve-run">Approve and lock</button>
+        </form>
+        {% endif %}
+        {% if allowed['return'] %}
+        <form method="post" action="{{ url_for('workspace.return_run', sd=run.sd) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label small mb-1" for="return-comment">Comment</label>
+          <textarea class="form-control form-control-sm mb-2" id="return-comment" name="comment" rows="3" maxlength="2000" required></textarea>
+          <button class="btn btn-outline-danger btn-sm" id="return-run">Return to maker</button>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+    {% elif run.status == 'submitted' and allowed.reviewer %}
+    <p class="small text-muted">The maker of this SD cannot review it</p>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-8">
+    <section class="mb-4">
+      <h2 class="h6">Changes by hand <span class="text-muted fw-normal">· {{ checklist.manual|length }}{% if checklist.overrides %} · <span class="text-danger">{{ checklist.overrides }} override{{ 's' if checklist.overrides != 1 }}</span>{% endif %}</span></h2>
+      {% if checklist.manual %}
+      <div class="table-responsive">
+      <table class="table table-sm table-bordered align-middle small review-manual">
+        <thead class="table-light"><tr><th>Tab</th><th>Trans Number</th><th>Dealer</th><th>Program</th><th>Final</th><th>Remarks</th><th>Reason</th><th>By</th></tr></thead>
+        <tbody>
+        {% for m in checklist.manual %}
+          <tr class="{{ 'override-row' if m.override }}">
+            <td>{{ 'Redemption' if m.side == 'RED' else 'Subscription' }}</td>
+            <td>{{ m.trans_number }}{% if m.override %} <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">Override</span>{% endif %}</td>
+            <td>{{ m.dealer or "—" }}</td><td>{{ m.program }}</td><td>{{ m.status }}</td><td>{{ m.remarks }}</td>
+            <td>{{ m.reason }}</td><td class="text-nowrap">{{ m.by }}<div class="text-muted">{{ m.at|local_dt }}</div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}<p class="text-muted small">None</p>{% endif %}
+      {% if checklist.late %}
+      <h3 class="h6 mt-3">Late payments</h3>
+      <ul class="small">{% for l in checklist.late %}<li>{{ l.decision }} · {{ l.key.split(':')[1] }}{% if l.bank_ref %} · {{ l.bank_ref }}{% endif %}{% if l.reason %} · {{ l.reason }}{% endif %}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+
+    <section class="mb-4">
+      <h2 class="h6">Balance check</h2>
+      {% set final = checklist.final %}
+      <table class="table table-sm small w-auto">
+        <thead class="table-light"><tr><th></th><th class="text-end">Final Outstanding difference</th></tr></thead>
+        <tbody>
+        {% for c in ('SGD', 'USD') %}
+          {% set diff = (final.sgd_difference if c == 'SGD' else final.usd_difference) if final else none %}
+          <tr><th>{{ c }}</th><td class="text-end">{{ diff|money if diff is not none else '—' }}
+            {% if diff is not none %}{% if diff == 0 %}<span class="badge border bg-success-subtle text-success-emphasis border-success-subtle ms-1">Balanced</span>{% else %}<span class="badge border bg-danger-subtle text-danger-emphasis border-danger-subtle ms-1">Not balanced</span>{% endif %}{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="mb-4">
+      <h2 class="h6">Outstanding rows deleted automatically <span class="text-muted fw-normal">· {{ checklist.deleted|length }}</span></h2>
+      {% if checklist.deleted %}
+      {% set cols = checklist.deleted[0].keys()|list %}
+      <div class="table-responsive">
+      <table class="table table-sm table-bordered small">
+        <thead class="table-light"><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in checklist.deleted %}<tr>{% for c in cols %}<td>{{ row[c] if row[c] is not none else '' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+      </div>
+      {% else %}<p class="text-muted small">None</p>{% endif %}
+    </section>
+
+    <section class="mb-4">
+      <h2 class="h6">Final Outstanding vs draft <span class="text-muted fw-normal">· {{ final.diffs|length if final else 0 }}</span></h2>
+      {% if final and final.diffs %}
+      <div class="table-responsive">
+      <table class="table table-sm table-bordered align-middle small">
+        <thead class="table-light"><tr><th>Section</th><th>Row</th><th>Change</th><th>Draft</th><th>Final</th><th>Reason</th></tr></thead>
+        <tbody>
+        {% for d in final.diffs|sort(attribute='id') %}
+          <tr>
+            <td class="text-nowrap">{{ d.section }}</td><td>{{ d.row_key }}</td><td>{{ labels[d.change_type] }}</td>
+            <td>{% for k, v in (d.draft_value or {}).items() %}<div><span class="text-muted">{{ k }}:</span> {{ v if v != '' else '—' }}</div>{% endfor %}</td>
+            <td>{% for k, v in (d.final_value or {}).items() %}<div><span class="text-muted">{{ k }}:</span> {{ v if v != '' else '—' }}</div>{% endfor %}</td>
+            <td>{{ d.reason or '' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}<p class="text-muted small">None</p>{% endif %}
+    </section>
+
+    <section class="mb-4">
+      <h2 class="h6">Reference files</h2>
+      <table class="table table-sm small w-auto">
+        <thead class="table-light"><tr><th></th><th>This SD</th><th>Previous SD</th></tr></thead>
+        <tbody>
+        {% for r in checklist.references %}
+          <tr class="{{ 'table-warning' if r.changed }}"><th>{{ r.label }}</th><td>{{ 'v%s'|format(r.version) if r.version else '—' }}</td>
+            <td>{% if r.previous_sd %}{{ 'v%s'|format(r.previous) if r.previous else '—' }} <span class="text-muted">({{ r.previous_sd|sd }})</span>{% else %}—{% endif %}
+            {% if r.changed %}<span class="badge border bg-warning-subtle text-warning-emphasis border-warning-subtle ms-1">Changed</span>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

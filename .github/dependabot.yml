@@ -1,0 +1,47 @@
+# Dependabot: one grouped pull request a week per ecosystem when newer versions are out. CI runs on each
+# pull request; a person reviews and merges. Major versions are left for a planned upgrade.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Asia/Singapore
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      python-packages:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Asia/Singapore
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Asia/Singapore
+    commit-message:
+      prefix: docker
+    ignore:
+      # the image follows the Python version the engine was validated on
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

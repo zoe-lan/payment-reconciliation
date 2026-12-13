@@ -1,0 +1,78 @@
+# Demo environment: web (gunicorn) + worker (Celery) + PostgreSQL + Redis, and a one-off loader that takes the
+# system through the demo month (demo_data/month/) on the first start; the SDs appear one by one.
+#   docker compose up --build      then open http://localhost:8000
+# Demo accounts: alex.tan, bella.lim, chris.wong, admin (password = DEMO_PASSWORD below).
+
+x-app: &app
+  build: .
+  image: payment-reconciliation:latest
+  environment:
+    APP_ENV: demo
+    SECRET_KEY: ${SECRET_KEY:-demo-only-secret-change-me-0000000000}
+    DATABASE_URL: postgresql+psycopg://recon:recon@db:5432/recon
+    REDIS_URL: redis://redis:6379/0
+    CELERY_TASK_ALWAYS_EAGER: "false"
+    STORAGE_DIR: /data/storage
+    ENGINE_CONFIG: demo_data/month/engine.ini
+    LOG_FORMAT: json
+    DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo-password-2026}
+  volumes:
+    - storage:/data
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: recon
+      POSTGRES_PASSWORD: recon
+      POSTGRES_DB: recon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    # 7.2 is the last BSD-licensed Redis line (Valkey is a drop-in alternative)
+    image: redis:7.2-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    <<: *app
+    command: >
+      sh -c "flask --app wsgi db upgrade &&
+             flask --app wsgi seed-demo-users --if-empty --no-force-change &&
+             gunicorn --bind 0.0.0.0:8000 --workers 3 wsgi:app"
+    ports:
+      - "8000:8000"
+
+  demo-loader:
+    <<: *app
+    command: flask --app wsgi load-demo
+    restart: "no"
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  worker:
+    <<: *app
+    command: celery -A celery_worker.celery_app worker --loglevel=info --concurrency=2
+    healthcheck:
+      disable: true
+
+volumes:
+  pgdata:
+  storage:

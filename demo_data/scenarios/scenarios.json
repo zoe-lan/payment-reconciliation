@@ -1,0 +1,245 @@
+{
+  "sd": "2026-11-20",
+  "trades": [
+    {
+      "side": "RED",
+      "trans_number": 3100001,
+      "dealer": "HLA0000001",
+      "fund": "NWAE",
+      "net": 34184.37,
+      "scenario": "Insurer, two trades paid in one debit",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100002,
+      "dealer": "HLA0000001",
+      "fund": "NWAE",
+      "net": 130396.56,
+      "scenario": "Insurer, two trades paid in one debit",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100003,
+      "dealer": "KFP0000001",
+      "fund": "NWGB",
+      "net": 204616.86,
+      "scenario": "Platform, USD fund",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100004,
+      "dealer": "MBN0000001",
+      "fund": "NWTC",
+      "net": 117074.71,
+      "scenario": "Amount found, payee name different",
+      "expected_status": "Name Mismatch",
+      "final_status": "Reconciled",
+      "final_remarks": "26NWVBZZ53F17H38"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100005,
+      "dealer": "SPB0000001",
+      "fund": "NWIN",
+      "net": 188785.96,
+      "scenario": "No debit for this amount",
+      "expected_status": "Unmatched",
+      "final_status": "Debit Not Realized",
+      "final_remarks": ""
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100006,
+      "dealer": "PEL0000001",
+      "fund": "NWAE",
+      "net": 125302.52,
+      "scenario": "Dealer not in the mapping",
+      "expected_status": "Unmatched",
+      "final_status": "Reconciled",
+      "final_remarks": "26NWS2689BQJD9G3"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100007,
+      "dealer": "MBN0000009",
+      "fund": "NWMM",
+      "net": 7411.68,
+      "scenario": "Individual investor, same name in another order",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100008,
+      "dealer": "MBN0000009",
+      "fund": "NWIN",
+      "net": 12223.37,
+      "scenario": "Individual investor, bank shows one word fewer",
+      "expected_status": "Matched - Pending Review",
+      "final_status": "Reconciled",
+      "final_remarks": "26NW597ZNS75873C"
+    },
+    {
+      "side": "RED",
+      "trans_number": 3100009,
+      "dealer": "HLA0000001",
+      "fund": "NWAE",
+      "net": 76066.94,
+      "scenario": "Exchange out, paired with an exchange in",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100010,
+      "dealer": "HLA0000001",
+      "fund": "NWTC",
+      "net": 76066.94,
+      "scenario": "Exchange in, paired with the exchange out",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100011,
+      "dealer": "HLA0000001",
+      "fund": "NWAE",
+      "net": 112420.51,
+      "scenario": "Insurer, one credit per trade",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100012,
+      "dealer": "KFP0000001",
+      "fund": "NWAE",
+      "net": 214876.13,
+      "scenario": "Platform, one credit for the day",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100013,
+      "dealer": "KFP0000001",
+      "fund": "NWTC",
+      "net": 229537.77,
+      "scenario": "Platform, one credit for the day",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100014,
+      "dealer": "KFP0000001",
+      "fund": "NWIN",
+      "net": 115551.43,
+      "scenario": "Platform, one credit for the day",
+      "expected_status": "Reconciled"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100015,
+      "dealer": "MBN0000001",
+      "fund": "NWIN",
+      "net": 59617.28,
+      "scenario": "Amount found, payer different",
+      "expected_status": "Name Mismatch",
+      "final_status": "Reconciled",
+      "final_remarks": "26NW8UF2LJV820K9"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100016,
+      "dealer": "SPB0000001",
+      "fund": "NWAE",
+      "net": 53190.79,
+      "scenario": "No credit received",
+      "expected_status": "Unmatched",
+      "final_status": "Credit Not Received",
+      "final_remarks": ""
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100017,
+      "dealer": "ORS0000001",
+      "fund": "NWTC",
+      "net": 31002.82,
+      "scenario": "Dealer handled by hand",
+      "expected_status": "Manual",
+      "final_status": "Reconciled",
+      "final_remarks": "26NWDYYBB86WV4WH"
+    },
+    {
+      "side": "SUB",
+      "trans_number": 3100018,
+      "dealer": "KFP0000001",
+      "fund": "NWGB",
+      "net": 237451.63,
+      "scenario": "Platform, USD fund",
+      "expected_status": "Reconciled"
+    }
+  ],
+  "second_day": {
+    "sd": "2026-11-23",
+    "folder": "inputs-sd2",
+    "trades": [
+      {
+        "side": "RED",
+        "trans_number": 3200001,
+        "dealer": "HLA0000001",
+        "fund": "NWAE",
+        "net": 31541.63,
+        "scenario": "Insurer, one debit",
+        "expected_status": "Reconciled"
+      },
+      {
+        "side": "RED",
+        "trans_number": 3200002,
+        "dealer": "MBN0000001",
+        "fund": "NWTC",
+        "net": 21387.7,
+        "scenario": "Amount found, payee name different",
+        "expected_status": "Name Mismatch",
+        "final_status": "Reconciled",
+        "final_remarks": "26NWS38QLXYQ150L"
+      },
+      {
+        "side": "SUB",
+        "trans_number": 3200003,
+        "dealer": "HLA0000001",
+        "fund": "NWAE",
+        "net": 119696.94,
+        "scenario": "Insurer, one credit per trade",
+        "expected_status": "Reconciled"
+      },
+      {
+        "side": "SUB",
+        "trans_number": 3200004,
+        "dealer": "KFP0000001",
+        "fund": "NWAE",
+        "net": 26970.58,
+        "scenario": "Platform, one credit for the day",
+        "expected_status": "Reconciled"
+      },
+      {
+        "side": "SUB",
+        "trans_number": 3200005,
+        "dealer": "KFP0000001",
+        "fund": "NWIN",
+        "net": 149037.73,
+        "scenario": "Platform, one credit for the day",
+        "expected_status": "Reconciled"
+      },
+      {
+        "side": "SUB",
+        "trans_number": 3200006,
+        "dealer": "SPB0000001",
+        "fund": "NWTC",
+        "net": 158599.78,
+        "scenario": "No credit received",
+        "expected_status": "Unmatched",
+        "final_status": "Credit Not Received",
+        "final_remarks": ""
+      }
+    ]
+  }
+}

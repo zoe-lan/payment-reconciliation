@@ -1,0 +1,596 @@
+{
+  "first_sd": "2026-11-02",
+  "last_sd": "2026-11-30",
+  "reference": [
+    "reference/Dealer Mapping.xlsx",
+    "reference/Fund Holiday 2026.xlsx",
+    "reference/Fund Matrix.xlsx"
+  ],
+  "opening_outstanding": "opening/Daily Outstanding Report_NWS_VD30102026.xlsx",
+  "days": [
+    {
+      "sd": "2026-11-02",
+      "files": [
+        "days/2026-11-02/Payment and Reconciliation Record - SD 02 Nov 2026.xlsx",
+        "days/2026-11-02/Bank Statement Report - 02 Nov 2026.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261006041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261007041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261008041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261009041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261012041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261013041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261014041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261015041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261016041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261019041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261020041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261021041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261022041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261023041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261026041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261027041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261028041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261029041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261030041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261102041500.xlsx",
+        "days/2026-11-02/Transaction Extract/TRNEXTRACTEXTEND20261103041500.xlsx",
+        "days/2026-11-02/Agent Bank Listing/ALDSRS CPF SRS Listing TD 28102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/BRCHOA CPF SRS Listing TD 28102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/CDROA CPF SRS Listing TD 28102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/ALDOA CPF SRS Listing TD 29102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/ALDSRS CPF SRS Listing TD 29102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/BRCHOA CPF SRS Listing TD 29102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 29102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/CDROA CPF SRS Listing TD 29102026.pdf",
+        "days/2026-11-02/Agent Bank Listing/CDRSRS CPF SRS Listing TD 29102026.pdf",
+        "days/2026-11-02/Failed Trades Report/Rejection Advice CDROA TD 29102026.pdf",
+        "days/2026-11-02/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-02/Payment Breakdown/Payment to Northwind on VD 20261102.xlsx"
+      ],
+      "trades": 631,
+      "outcomes": {
+        "Credit Not Received": 2,
+        "Reconciled": 629
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-03",
+      "files": [
+        "days/2026-11-03/Payment and Reconciliation Record - SD 03 Nov 2026.xlsx",
+        "days/2026-11-03/Bank Statement Report - 03 Nov 2026.xlsx",
+        "days/2026-11-03/Transaction Extract/TRNEXTRACTEXTEND20261104041500.xlsx",
+        "days/2026-11-03/Agent Bank Listing/ALDOA CPF SRS Listing TD 30102026.pdf",
+        "days/2026-11-03/Agent Bank Listing/ALDSRS CPF SRS Listing TD 30102026.pdf",
+        "days/2026-11-03/Agent Bank Listing/BRCHOA CPF SRS Listing TD 30102026.pdf",
+        "days/2026-11-03/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 30102026.pdf",
+        "days/2026-11-03/Agent Bank Listing/CDROA CPF SRS Listing TD 30102026.pdf",
+        "days/2026-11-03/Failed Trades Report/Rejection Advice CDROA TD 30102026.pdf",
+        "days/2026-11-03/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-03/Payment Breakdown/Payment to Northwind on VD 20261103.xlsx"
+      ],
+      "trades": 590,
+      "outcomes": {
+        "Credit Not Received": 4,
+        "Debit Not Realized": 1,
+        "Reconciled": 584,
+        "Rejected": 1
+      },
+      "held_back": [
+        {
+          "trans_number": 3102236,
+          "reason": "Bank details being verified with the investor"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-04",
+      "files": [
+        "days/2026-11-04/Payment and Reconciliation Record - SD 04 Nov 2026.xlsx",
+        "days/2026-11-04/Bank Statement Report - 04 Nov 2026.xlsx",
+        "days/2026-11-04/Transaction Extract/TRNEXTRACTEXTEND20261105041500.xlsx",
+        "days/2026-11-04/Agent Bank Listing/ALDOA CPF SRS Listing TD 02112026.pdf",
+        "days/2026-11-04/Agent Bank Listing/ALDSRS CPF SRS Listing TD 02112026.pdf",
+        "days/2026-11-04/Agent Bank Listing/BRCHOA CPF SRS Listing TD 02112026.pdf",
+        "days/2026-11-04/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 02112026.pdf",
+        "days/2026-11-04/Agent Bank Listing/CDROA CPF SRS Listing TD 02112026.pdf",
+        "days/2026-11-04/Failed Trades Report/Rejection Advice ALDSRS TD 02112026.pdf",
+        "days/2026-11-04/Failed Trades Report/Rejection Advice BRCHOA TD 02112026.pdf",
+        "days/2026-11-04/Failed Trades Report/Rejection Advice CDROA TD 02112026.pdf",
+        "days/2026-11-04/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-04/Payment Breakdown/Payment to Northwind on VD 20261104.xlsx"
+      ],
+      "trades": 700,
+      "outcomes": {
+        "Credit Not Received": 4,
+        "Debit Not Realized": 2,
+        "Reconciled": 693,
+        "Rejected": 1
+      },
+      "held_back": [
+        {
+          "trans_number": 3102876,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        },
+        {
+          "trans_number": 3102877,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-05",
+      "files": [
+        "days/2026-11-05/Payment and Reconciliation Record - SD 05 Nov 2026.xlsx",
+        "days/2026-11-05/Bank Statement Report - 05 Nov 2026.xlsx",
+        "days/2026-11-05/Transaction Extract/TRNEXTRACTEXTEND20261106041500.xlsx",
+        "days/2026-11-05/Agent Bank Listing/ALDOA CPF SRS Listing TD 03112026.pdf",
+        "days/2026-11-05/Agent Bank Listing/ALDSRS CPF SRS Listing TD 03112026.pdf",
+        "days/2026-11-05/Agent Bank Listing/BRCHOA CPF SRS Listing TD 03112026.pdf",
+        "days/2026-11-05/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 03112026.pdf",
+        "days/2026-11-05/Agent Bank Listing/CDROA CPF SRS Listing TD 03112026.pdf",
+        "days/2026-11-05/Agent Bank Listing/CDRSRS CPF SRS Listing TD 03112026.pdf",
+        "days/2026-11-05/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-05/Payment Breakdown/Payment to Northwind on VD 20261105.xlsx"
+      ],
+      "trades": 619,
+      "outcomes": {
+        "Credit Not Received": 3,
+        "Debit Not Realized": 2,
+        "Reconciled": 611,
+        "Rejected": 3
+      },
+      "held_back": [
+        {
+          "trans_number": 3103440,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        },
+        {
+          "trans_number": 3103441,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-06",
+      "files": [
+        "days/2026-11-06/Payment and Reconciliation Record - SD 06 Nov 2026.xlsx",
+        "days/2026-11-06/Bank Statement Report - 06 Nov 2026.xlsx",
+        "days/2026-11-06/Transaction Extract/TRNEXTRACTEXTEND20261109041500.xlsx",
+        "days/2026-11-06/Agent Bank Listing/ALDOA CPF SRS Listing TD 04112026.pdf",
+        "days/2026-11-06/Agent Bank Listing/ALDSRS CPF SRS Listing TD 04112026.pdf",
+        "days/2026-11-06/Agent Bank Listing/BRCHOA CPF SRS Listing TD 04112026.pdf",
+        "days/2026-11-06/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 04112026.pdf",
+        "days/2026-11-06/Agent Bank Listing/CDROA CPF SRS Listing TD 04112026.pdf",
+        "days/2026-11-06/Agent Bank Listing/CDRSRS CPF SRS Listing TD 04112026.pdf",
+        "days/2026-11-06/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-06/Payment Breakdown/Payment to Northwind on VD 20261106.xlsx"
+      ],
+      "trades": 656,
+      "outcomes": {
+        "Credit Not Received": 2,
+        "Reconciled": 654
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-09",
+      "files": [
+        "days/2026-11-09/Payment and Reconciliation Record - SD 09 Nov 2026.xlsx",
+        "days/2026-11-09/Bank Statement Report - 09 Nov 2026.xlsx",
+        "days/2026-11-09/Transaction Extract/TRNEXTRACTEXTEND20261110041500.xlsx",
+        "days/2026-11-09/Agent Bank Listing/ALDOA CPF SRS Listing TD 05112026.pdf",
+        "days/2026-11-09/Agent Bank Listing/ALDSRS CPF SRS Listing TD 05112026.pdf",
+        "days/2026-11-09/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 05112026.pdf",
+        "days/2026-11-09/Agent Bank Listing/CDROA CPF SRS Listing TD 05112026.pdf",
+        "days/2026-11-09/Agent Bank Listing/CDRSRS CPF SRS Listing TD 05112026.pdf",
+        "days/2026-11-09/Failed Trades Report/Rejection Advice CDROA TD 05112026.pdf",
+        "days/2026-11-09/Failed Trades Report/Rejection Advice CDRSRS TD 05112026.pdf",
+        "days/2026-11-09/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-09/Payment Breakdown/Payment to Northwind on VD 20261109.xlsx"
+      ],
+      "trades": 606,
+      "outcomes": {
+        "Credit Not Received": 4,
+        "Debit Not Realized": 2,
+        "Reconciled": 600
+      },
+      "held_back": [
+        {
+          "trans_number": 3104566,
+          "reason": "Payment on hold pending the investor's KYC refresh"
+        },
+        {
+          "trans_number": 3104567,
+          "reason": "Bank details being verified with the investor"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-10",
+      "files": [
+        "days/2026-11-10/Payment and Reconciliation Record - SD 10 Nov 2026.xlsx",
+        "days/2026-11-10/Bank Statement Report - 10 Nov 2026.xlsx",
+        "days/2026-11-10/Transaction Extract/TRNEXTRACTEXTEND20261111041500.xlsx",
+        "days/2026-11-10/Agent Bank Listing/ALDOA CPF SRS Listing TD 06112026.pdf",
+        "days/2026-11-10/Agent Bank Listing/ALDSRS CPF SRS Listing TD 06112026.pdf",
+        "days/2026-11-10/Agent Bank Listing/BRCHOA CPF SRS Listing TD 06112026.pdf",
+        "days/2026-11-10/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 06112026.pdf",
+        "days/2026-11-10/Agent Bank Listing/CDROA CPF SRS Listing TD 06112026.pdf",
+        "days/2026-11-10/Agent Bank Listing/CDRSRS CPF SRS Listing TD 06112026.pdf",
+        "days/2026-11-10/Failed Trades Report/Rejection Advice ALDOA TD 06112026.pdf",
+        "days/2026-11-10/Failed Trades Report/Rejection Advice ALDSRS TD 06112026.pdf",
+        "days/2026-11-10/Failed Trades Report/Rejection Advice BRCHSRS TD 06112026.pdf",
+        "days/2026-11-10/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-10/Payment Breakdown/Payment to Northwind on VD 20261110.xlsx"
+      ],
+      "trades": 521,
+      "outcomes": {
+        "Debit Not Realized": 1,
+        "Reconciled": 518,
+        "Rejected": 2
+      },
+      "held_back": [
+        {
+          "trans_number": 3105043,
+          "reason": "Bank details being verified with the investor"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-11",
+      "files": [
+        "days/2026-11-11/Payment and Reconciliation Record - SD 11 Nov 2026.xlsx",
+        "days/2026-11-11/Bank Statement Report - 11 Nov 2026.xlsx",
+        "days/2026-11-11/Transaction Extract/TRNEXTRACTEXTEND20261112041500.xlsx",
+        "days/2026-11-11/Agent Bank Listing/ALDOA CPF SRS Listing TD 09112026.pdf",
+        "days/2026-11-11/Agent Bank Listing/ALDSRS CPF SRS Listing TD 09112026.pdf",
+        "days/2026-11-11/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 09112026.pdf",
+        "days/2026-11-11/Agent Bank Listing/CDROA CPF SRS Listing TD 09112026.pdf",
+        "days/2026-11-11/Agent Bank Listing/CDRSRS CPF SRS Listing TD 09112026.pdf",
+        "days/2026-11-11/Failed Trades Report/Rejection Advice ALDOA TD 09112026.pdf",
+        "days/2026-11-11/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-11/Payment Breakdown/Payment to Northwind on VD 20261111.xlsx"
+      ],
+      "trades": 528,
+      "outcomes": {
+        "Debit Not Realized": 1,
+        "Reconciled": 524,
+        "Rejected": 3
+      },
+      "held_back": [
+        {
+          "trans_number": 3105519,
+          "reason": "Payment on hold pending the investor's KYC refresh"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-12",
+      "files": [
+        "days/2026-11-12/Payment and Reconciliation Record - SD 12 Nov 2026.xlsx",
+        "days/2026-11-12/Bank Statement Report - 12 Nov 2026.xlsx",
+        "days/2026-11-12/Transaction Extract/TRNEXTRACTEXTEND20261113041500.xlsx",
+        "days/2026-11-12/Agent Bank Listing/ALDOA CPF SRS Listing TD 10112026.pdf",
+        "days/2026-11-12/Agent Bank Listing/ALDSRS CPF SRS Listing TD 10112026.pdf",
+        "days/2026-11-12/Agent Bank Listing/BRCHOA CPF SRS Listing TD 10112026.pdf",
+        "days/2026-11-12/Agent Bank Listing/CDRSRS CPF SRS Listing TD 10112026.pdf",
+        "days/2026-11-12/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-12/Payment Breakdown/Payment to Northwind on VD 20261112.xlsx"
+      ],
+      "trades": 650,
+      "outcomes": {
+        "Reconciled": 649,
+        "Rejected": 1
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-13",
+      "files": [
+        "days/2026-11-13/Payment and Reconciliation Record - SD 13 Nov 2026.xlsx",
+        "days/2026-11-13/Bank Statement Report - 13 Nov 2026.xlsx",
+        "days/2026-11-13/Transaction Extract/TRNEXTRACTEXTEND20261116041500.xlsx",
+        "days/2026-11-13/Agent Bank Listing/ALDOA CPF SRS Listing TD 11112026.pdf",
+        "days/2026-11-13/Agent Bank Listing/ALDSRS CPF SRS Listing TD 11112026.pdf",
+        "days/2026-11-13/Agent Bank Listing/BRCHOA CPF SRS Listing TD 11112026.pdf",
+        "days/2026-11-13/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 11112026.pdf",
+        "days/2026-11-13/Agent Bank Listing/CDROA CPF SRS Listing TD 11112026.pdf",
+        "days/2026-11-13/Agent Bank Listing/CDRSRS CPF SRS Listing TD 11112026.pdf",
+        "days/2026-11-13/Failed Trades Report/Rejection Advice ALDSRS TD 11112026.pdf",
+        "days/2026-11-13/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-13/Payment Breakdown/Payment to Northwind on VD 20261113.xlsx"
+      ],
+      "trades": 670,
+      "outcomes": {
+        "Credit Not Received": 2,
+        "Debit Not Realized": 1,
+        "Reconciled": 667
+      },
+      "held_back": [
+        {
+          "trans_number": 3106725,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-16",
+      "files": [
+        "days/2026-11-16/Payment and Reconciliation Record - SD 16 Nov 2026.xlsx",
+        "days/2026-11-16/Bank Statement Report - 16 Nov 2026.xlsx",
+        "days/2026-11-16/Transaction Extract/TRNEXTRACTEXTEND20261117041500.xlsx",
+        "days/2026-11-16/Agent Bank Listing/ALDOA CPF SRS Listing TD 12112026.pdf",
+        "days/2026-11-16/Agent Bank Listing/ALDSRS CPF SRS Listing TD 12112026.pdf",
+        "days/2026-11-16/Agent Bank Listing/BRCHOA CPF SRS Listing TD 12112026.pdf",
+        "days/2026-11-16/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 12112026.pdf",
+        "days/2026-11-16/Agent Bank Listing/CDROA CPF SRS Listing TD 12112026.pdf",
+        "days/2026-11-16/Agent Bank Listing/CDRSRS CPF SRS Listing TD 12112026.pdf",
+        "days/2026-11-16/Failed Trades Report/Rejection Advice ALDSRS TD 12112026.pdf",
+        "days/2026-11-16/Failed Trades Report/Rejection Advice BRCHOA TD 12112026.pdf",
+        "days/2026-11-16/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-16/Payment Breakdown/Payment to Northwind on VD 20261116.xlsx"
+      ],
+      "trades": 662,
+      "outcomes": {
+        "Credit Not Received": 4,
+        "Debit Not Realized": 1,
+        "Reconciled": 656,
+        "Rejected": 1
+      },
+      "held_back": [
+        {
+          "trans_number": 3107325,
+          "reason": "Payment on hold pending the investor's KYC refresh"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-17",
+      "files": [
+        "days/2026-11-17/Payment and Reconciliation Record - SD 17 Nov 2026.xlsx",
+        "days/2026-11-17/Bank Statement Report - 17 Nov 2026.xlsx",
+        "days/2026-11-17/Transaction Extract/TRNEXTRACTEXTEND20261118041500.xlsx",
+        "days/2026-11-17/Agent Bank Listing/ALDOA CPF SRS Listing TD 13112026.pdf",
+        "days/2026-11-17/Agent Bank Listing/ALDSRS CPF SRS Listing TD 13112026.pdf",
+        "days/2026-11-17/Agent Bank Listing/BRCHOA CPF SRS Listing TD 13112026.pdf",
+        "days/2026-11-17/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 13112026.pdf",
+        "days/2026-11-17/Agent Bank Listing/CDROA CPF SRS Listing TD 13112026.pdf",
+        "days/2026-11-17/Failed Trades Report/Rejection Advice ALDSRS TD 13112026.pdf",
+        "days/2026-11-17/Failed Trades Report/Rejection Advice BRCHSRS TD 13112026.pdf",
+        "days/2026-11-17/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-17/Payment Breakdown/Payment to Northwind on VD 20261117.xlsx"
+      ],
+      "trades": 570,
+      "outcomes": {
+        "Credit Not Received": 4,
+        "Debit Not Realized": 1,
+        "Reconciled": 563,
+        "Rejected": 2
+      },
+      "held_back": [
+        {
+          "trans_number": 3107829,
+          "reason": "Payment on hold pending the investor's KYC refresh"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-18",
+      "files": [
+        "days/2026-11-18/Payment and Reconciliation Record - SD 18 Nov 2026.xlsx",
+        "days/2026-11-18/Bank Statement Report - 18 Nov 2026.xlsx",
+        "days/2026-11-18/Transaction Extract/TRNEXTRACTEXTEND20261119041500.xlsx",
+        "days/2026-11-18/Agent Bank Listing/ALDOA CPF SRS Listing TD 16112026.pdf",
+        "days/2026-11-18/Agent Bank Listing/ALDSRS CPF SRS Listing TD 16112026.pdf",
+        "days/2026-11-18/Agent Bank Listing/BRCHOA CPF SRS Listing TD 16112026.pdf",
+        "days/2026-11-18/Agent Bank Listing/CDROA CPF SRS Listing TD 16112026.pdf",
+        "days/2026-11-18/Agent Bank Listing/CDRSRS CPF SRS Listing TD 16112026.pdf",
+        "days/2026-11-18/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-18/Payment Breakdown/Payment to Northwind on VD 20261118.xlsx"
+      ],
+      "trades": 590,
+      "outcomes": {
+        "Credit Not Received": 1,
+        "Reconciled": 587,
+        "Rejected": 2
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-19",
+      "files": [
+        "days/2026-11-19/Payment and Reconciliation Record - SD 19 Nov 2026.xlsx",
+        "days/2026-11-19/Bank Statement Report - 19 Nov 2026.xlsx",
+        "days/2026-11-19/Transaction Extract/TRNEXTRACTEXTEND20261120041500.xlsx",
+        "days/2026-11-19/Agent Bank Listing/ALDOA CPF SRS Listing TD 17112026.pdf",
+        "days/2026-11-19/Agent Bank Listing/ALDSRS CPF SRS Listing TD 17112026.pdf",
+        "days/2026-11-19/Agent Bank Listing/BRCHOA CPF SRS Listing TD 17112026.pdf",
+        "days/2026-11-19/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 17112026.pdf",
+        "days/2026-11-19/Agent Bank Listing/CDROA CPF SRS Listing TD 17112026.pdf",
+        "days/2026-11-19/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-19/Payment Breakdown/Payment to Northwind on VD 20261119.xlsx"
+      ],
+      "trades": 602,
+      "outcomes": {
+        "Credit Not Received": 1,
+        "Reconciled": 601
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-20",
+      "files": [
+        "days/2026-11-20/Payment and Reconciliation Record - SD 20 Nov 2026.xlsx",
+        "days/2026-11-20/Bank Statement Report - 20 Nov 2026.xlsx",
+        "days/2026-11-20/Transaction Extract/TRNEXTRACTEXTEND20261123041500.xlsx",
+        "days/2026-11-20/Agent Bank Listing/ALDOA CPF SRS Listing TD 18112026.pdf",
+        "days/2026-11-20/Agent Bank Listing/ALDSRS CPF SRS Listing TD 18112026.pdf",
+        "days/2026-11-20/Agent Bank Listing/BRCHOA CPF SRS Listing TD 18112026.pdf",
+        "days/2026-11-20/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 18112026.pdf",
+        "days/2026-11-20/Agent Bank Listing/CDROA CPF SRS Listing TD 18112026.pdf",
+        "days/2026-11-20/Failed Trades Report/Rejection Advice CDROA TD 18112026.pdf",
+        "days/2026-11-20/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-20/Payment Breakdown/Payment to Northwind on VD 20261120.xlsx"
+      ],
+      "trades": 600,
+      "outcomes": {
+        "Reconciled": 600
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-23",
+      "files": [
+        "days/2026-11-23/Payment and Reconciliation Record - SD 23 Nov 2026.xlsx",
+        "days/2026-11-23/Bank Statement Report - 23 Nov 2026.xlsx",
+        "days/2026-11-23/Transaction Extract/TRNEXTRACTEXTEND20261124041500.xlsx",
+        "days/2026-11-23/Agent Bank Listing/ALDSRS CPF SRS Listing TD 19112026.pdf",
+        "days/2026-11-23/Agent Bank Listing/BRCHOA CPF SRS Listing TD 19112026.pdf",
+        "days/2026-11-23/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 19112026.pdf",
+        "days/2026-11-23/Agent Bank Listing/CDROA CPF SRS Listing TD 19112026.pdf",
+        "days/2026-11-23/Agent Bank Listing/CDRSRS CPF SRS Listing TD 19112026.pdf",
+        "days/2026-11-23/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-23/Payment Breakdown/Payment to Northwind on VD 20261123.xlsx"
+      ],
+      "trades": 559,
+      "outcomes": {
+        "Reconciled": 558,
+        "Rejected": 1
+      },
+      "held_back": []
+    },
+    {
+      "sd": "2026-11-24",
+      "files": [
+        "days/2026-11-24/Payment and Reconciliation Record - SD 24 Nov 2026.xlsx",
+        "days/2026-11-24/Bank Statement Report - 24 Nov 2026.xlsx",
+        "days/2026-11-24/Transaction Extract/TRNEXTRACTEXTEND20261125041500.xlsx",
+        "days/2026-11-24/Agent Bank Listing/BRCHOA CPF SRS Listing TD 20112026.pdf",
+        "days/2026-11-24/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 20112026.pdf",
+        "days/2026-11-24/Agent Bank Listing/CDROA CPF SRS Listing TD 20112026.pdf",
+        "days/2026-11-24/Agent Bank Listing/CDRSRS CPF SRS Listing TD 20112026.pdf",
+        "days/2026-11-24/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-24/Payment Breakdown/Payment to Northwind on VD 20261124.xlsx"
+      ],
+      "trades": 654,
+      "outcomes": {
+        "Debit Not Realized": 1,
+        "Reconciled": 653
+      },
+      "held_back": [
+        {
+          "trans_number": 3110598,
+          "reason": "Payment on hold pending the investor's KYC refresh"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-25",
+      "files": [
+        "days/2026-11-25/Payment and Reconciliation Record - SD 25 Nov 2026.xlsx",
+        "days/2026-11-25/Bank Statement Report - 25 Nov 2026.xlsx",
+        "days/2026-11-25/Transaction Extract/TRNEXTRACTEXTEND20261126041500.xlsx",
+        "days/2026-11-25/Agent Bank Listing/ALDOA CPF SRS Listing TD 23112026.pdf",
+        "days/2026-11-25/Agent Bank Listing/BRCHOA CPF SRS Listing TD 23112026.pdf",
+        "days/2026-11-25/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 23112026.pdf",
+        "days/2026-11-25/Agent Bank Listing/CDROA CPF SRS Listing TD 23112026.pdf",
+        "days/2026-11-25/Agent Bank Listing/CDRSRS CPF SRS Listing TD 23112026.pdf",
+        "days/2026-11-25/Failed Trades Report/Rejection Advice ALDOA TD 23112026.pdf",
+        "days/2026-11-25/Failed Trades Report/Rejection Advice BRCHOA TD 23112026.pdf",
+        "days/2026-11-25/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-25/Payment Breakdown/Payment to Northwind on VD 20261125.xlsx"
+      ],
+      "trades": 512,
+      "outcomes": {
+        "Debit Not Realized": 1,
+        "Reconciled": 511
+      },
+      "held_back": [
+        {
+          "trans_number": 3111065,
+          "reason": "Bank details being verified with the investor"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-26",
+      "files": [
+        "days/2026-11-26/Payment and Reconciliation Record - SD 26 Nov 2026.xlsx",
+        "days/2026-11-26/Bank Statement Report - 26 Nov 2026.xlsx",
+        "days/2026-11-26/Transaction Extract/TRNEXTRACTEXTEND20261127041500.xlsx",
+        "days/2026-11-26/Agent Bank Listing/ALDOA CPF SRS Listing TD 24112026.pdf",
+        "days/2026-11-26/Agent Bank Listing/ALDSRS CPF SRS Listing TD 24112026.pdf",
+        "days/2026-11-26/Agent Bank Listing/BRCHOA CPF SRS Listing TD 24112026.pdf",
+        "days/2026-11-26/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 24112026.pdf",
+        "days/2026-11-26/Agent Bank Listing/CDROA CPF SRS Listing TD 24112026.pdf",
+        "days/2026-11-26/Agent Bank Listing/CDRSRS CPF SRS Listing TD 24112026.pdf",
+        "days/2026-11-26/Failed Trades Report/Rejection Advice ALDOA TD 24112026.pdf",
+        "days/2026-11-26/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-26/Payment Breakdown/Payment to Northwind on VD 20261126.xlsx"
+      ],
+      "trades": 542,
+      "outcomes": {
+        "Credit Not Received": 1,
+        "Debit Not Realized": 1,
+        "Reconciled": 538,
+        "Rejected": 2
+      },
+      "held_back": [
+        {
+          "trans_number": 3111548,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-27",
+      "files": [
+        "days/2026-11-27/Payment and Reconciliation Record - SD 27 Nov 2026.xlsx",
+        "days/2026-11-27/Bank Statement Report - 27 Nov 2026.xlsx",
+        "days/2026-11-27/Transaction Extract/TRNEXTRACTEXTEND20261130041500.xlsx",
+        "days/2026-11-27/Agent Bank Listing/ALDOA CPF SRS Listing TD 25112026.pdf",
+        "days/2026-11-27/Agent Bank Listing/ALDSRS CPF SRS Listing TD 25112026.pdf",
+        "days/2026-11-27/Agent Bank Listing/BRCHOA CPF SRS Listing TD 25112026.pdf",
+        "days/2026-11-27/Agent Bank Listing/BRCHSRS CPF SRS Listing TD 25112026.pdf",
+        "days/2026-11-27/Agent Bank Listing/CDROA CPF SRS Listing TD 25112026.pdf",
+        "days/2026-11-27/Agent Bank Listing/CDRSRS CPF SRS Listing TD 25112026.pdf",
+        "days/2026-11-27/Failed Trades Report/Rejection Advice BRCHOA TD 25112026.pdf",
+        "days/2026-11-27/Failed Trades Report/Rejection Advice CDROA TD 25112026.pdf",
+        "days/2026-11-27/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-27/Payment Breakdown/Payment to Northwind on VD 20261127.xlsx"
+      ],
+      "trades": 602,
+      "outcomes": {
+        "Credit Not Received": 2,
+        "Debit Not Realized": 1,
+        "Reconciled": 598,
+        "Rejected": 1
+      },
+      "held_back": [
+        {
+          "trans_number": 3112108,
+          "reason": "Returned by the beneficiary bank - new account details requested"
+        }
+      ]
+    },
+    {
+      "sd": "2026-11-30",
+      "files": [
+        "days/2026-11-30/Payment and Reconciliation Record - SD 30 Nov 2026.xlsx",
+        "days/2026-11-30/Bank Statement Report - 30 Nov 2026.xlsx",
+        "days/2026-11-30/Transaction Extract/TRNEXTRACTEXTEND20261201041500.xlsx",
+        "days/2026-11-30/Agent Bank Listing/BRCHOA CPF SRS Listing TD 26112026.pdf",
+        "days/2026-11-30/Payment Breakdown/Platform A Breakdown - Nov 2026.xlsx",
+        "days/2026-11-30/Payment Breakdown/Payment to Northwind on VD 20261130.xlsx"
+      ],
+      "trades": 563,
+      "outcomes": {
+        "Credit Not Received": 3,
+        "Reconciled": 558,
+        "Rejected": 2
+      },
+      "held_back": []
+    }
+  ]
+}

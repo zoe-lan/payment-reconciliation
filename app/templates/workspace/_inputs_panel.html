@@ -1,0 +1,123 @@
+{% set single_rows = ('pnr', 'bank_statement', 'prev_outstanding') %}
+{% set running = latest and latest.status in ('queued', 'running') %}
+<div class="card mb-3 inputs-card {{ 'drop-enabled' if can_change }}" id="inputs-card">
+  <div class="card-header d-flex align-items-center gap-2">
+    <span class="fw-semibold">Input files</span>
+    {% if can_change %}
+    <span class="text-muted small ms-auto">Drop files here or</span>
+    <label class="btn btn-sm btn-outline-primary mb-0">Add files
+      <input type="file" class="d-none" multiple data-upload accept=".xlsx,.xlsm,.xls,.pdf">
+    </label>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle mb-0 inputs-table">
+    <thead><tr><th class="col-input">Input</th><th>File</th><th class="col-status">Status</th><th class="col-actions"></th></tr></thead>
+    <tbody>
+    {% for row in checks.rows %}
+      {% set single = row.key in single_rows %}
+      <tr data-row="{{ row.key }}">
+        <td class="fw-medium">{{ row.label }}{% if row.required %}<span class="required-mark" title="Required">*</span>{% endif %}</td>
+        <td>
+          {% if single and row.uses %}
+            <div class="file-name">{{ row.uses[0].file.original_name }}
+              {% if row.uses[0].carried %}<span class="badge text-bg-light border">Final of SD {{ row.uses[0].origin_sd|sd }}</span>{% endif %}</div>
+            <div class="small text-muted">{{ row.note }}</div>
+          {% elif row.uses %}
+            <span class="small text-muted">{{ row.note }}</span>
+            <button type="button" class="btn btn-sm btn-link py-0 files-toggle" data-bs-toggle="collapse"
+                    data-bs-target="#files-{{ row.key }}" aria-expanded="false" aria-controls="files-{{ row.key }}">Files</button>
+          {% else %}
+            <div class="small {{ 'text-muted' if row.status != 'check' else '' }}">{{ row.note or '—' }}</div>
+          {% endif %}
+        </td>
+        <td><span class="badge input-status input-{{ row.status }}">{{ row.status_label }}</span></td>
+        <td class="text-end text-nowrap">
+          {% if can_change %}
+          <label class="btn btn-sm btn-link mb-0">{{ 'Replace' if single and row.uses else 'Add' }}
+            <input type="file" class="d-none" data-upload data-slot="{{ row.key }}" accept=".xlsx,.xlsm,.xls,.pdf" {{ '' if single else 'multiple' }}>
+          </label>
+          {% if single and row.uses and row.uses[0].own %}
+          <button type="button" class="btn btn-sm btn-link link-danger" data-remove="{{ url_for('workspace.remove_input', sd=run.sd, run_input_id=row.uses[0].run_input.id) }}">Remove</button>
+          {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% if not single and row.uses %}
+      <tr class="input-files collapse" id="files-{{ row.key }}">
+        <td></td>
+        <td colspan="3">
+          <ul class="list-unstyled mb-0 small">
+          {% for use in row.uses %}
+            <li class="d-flex flex-wrap align-items-center gap-2">
+              <span class="file-name">{{ use.file.original_name }}</span>
+              <span class="text-muted">{{ (use.file.parse_info or {}).get('summary', '') }}</span>
+              {% if not use.own %}<span class="badge text-bg-light">SD {{ use.origin_sd|sd }}</span>{% endif %}
+              {% if can_change and use.own %}
+              <button type="button" class="btn btn-sm btn-link link-danger p-0" data-remove="{{ url_for('workspace.remove_input', sd=run.sd, run_input_id=use.run_input.id) }}">Remove</button>
+              {% endif %}
+            </li>
+          {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header d-flex align-items-center">
+    <span class="fw-semibold">Reference files</span>
+    <a class="small ms-auto" href="{{ url_for('mapping.index') }}">Mapping</a>
+  </div>
+  <table class="table table-sm align-middle mb-0 inputs-table">
+    <tbody>
+    {% for row in checks.reference %}
+      <tr data-row="{{ row.key }}">
+        <td class="fw-medium col-input">{{ row.label }}</td>
+        <td class="small {{ 'text-muted' if row.status == 'ready' }}">{{ row.note }}</td>
+        <td class="col-status"><span class="badge input-status input-{{ row.status }}">{{ row.status_label }}</span></td>
+        <td class="col-actions"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card run-bar">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <div class="flex-grow-1 run-summary">
+      {% if running %}
+        <div data-run-state="running">Running</div>
+      {% elif checks.blockers %}
+        <div class="text-danger" data-run-state="blocked">Cannot run yet: {{ checks.blockers|join('; ') }}</div>
+      {% elif checks.warnings %}
+        {% for w in checks.warnings %}<div class="text-warning-emphasis" data-run-state="warning">{{ w }}</div>{% endfor %}
+      {% else %}
+        <div class="text-success" data-run-state="ready">Ready to run</div>
+      {% endif %}
+      {% if latest and not running %}
+        <div class="small text-muted mt-1" id="last-run">
+          Last run {{ latest.finished_at|local_dt if latest.finished_at else '' }}:
+          {% if latest.status == 'succeeded' %}finished{% if latest.superseded %} (replaced by a later result){% endif %}
+          {% else %}<span class="text-danger">{{ latest.message }}</span>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <div id="run-progress" class="run-progress {{ '' if running else 'd-none' }}" data-latest-id="{{ latest.id if latest else 0 }}" {% if running %}data-active="1"{% endif %}>
+      <div class="d-flex justify-content-between small mb-1">
+        <span id="run-message">{{ latest.message if running else '' }}</span>
+        <span id="run-percent">{{ (latest.progress ~ '%') if running else '' }}</span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Matching progress">
+        <div class="progress-bar" id="run-bar" style="width: {{ latest.progress if running else 0 }}%"></div>
+      </div>
+    </div>
+    {% if current_user.has_role('maker') %}
+    <button type="button" id="run-matching" class="btn btn-primary" {{ '' if can_run else 'disabled' }}>Run matching</button>
+    {% endif %}
+  </div>
+</div>

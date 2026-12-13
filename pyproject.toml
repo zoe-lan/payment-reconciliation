@@ -1,0 +1,47 @@
+[project]
+name = "payment-reconciliation"
+version = "0.1.0"
+description = "Daily cash reconciliation for investment funds: matching, closing and maker-checker review."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+# engine/ is the validated v0.5 rule engine (its own style, rules unchanged); migrations/ is generated.
+extend-exclude = ["engine", "migrations"]
+
+[tool.ruff.lint]
+# S: the flake8-bandit security rules (hard-coded secrets, shell and subprocess use, weak randomness, ...).
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert, fixed test passwords and run the command-line engine for the parity check.
+"tests/**" = ["S101", "S105", "S603"]
+# The demo-data generator needs repeatable (seeded) randomness, not secure randomness.
+"scripts/generate_demo_*.py" = ["S311"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "recon"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "engine"]
+addopts = "-ra -m 'not e2e and not parity and not demo'"
+markers = [
+    "engine: rule-engine suites copied from v0.5",
+    "e2e: browser tests (run with: pytest -m e2e)",
+    "parity: web result vs command-line result on company files (run with: pytest -m parity)",
+    "demo: loads the whole demo month through the system, about eight minutes (run with: pytest -m demo)",
+]
+filterwarnings = ["ignore::DeprecationWarning:pdfminer.*"]
+
+[tool.coverage.run]
+# Coverage of the web application; the engine keeps its own v0.5 suites and the parity check.
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true
+# Line and branch coverage was 88% when the gate was set (12 Dec 2026); CI fails below this floor.
+fail_under = 85

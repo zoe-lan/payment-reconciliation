@@ -1,0 +1,21 @@
+{% extends "workspace/_layout.html" %}
+{% block workspace %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <h2 class="h6 m-0">Final report</h2>
+  <span class="text-muted small" id="oe-base"></span>
+  <span class="small" id="oe-yellow"></span>
+  <div class="ms-auto d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('workspace.outstanding_page', sd=run.sd) }}">Cancel</a>
+    <button type="button" class="btn btn-sm btn-primary" id="oe-save" disabled>Save final</button>
+  </div>
+</div>
+<div class="small text-danger mb-2" id="oe-error" role="alert"></div>
+<div id="oe-editor"
+     data-url="{{ url_for('workspace.outstanding_editor_data', sd=run.sd) }}"
+     data-save-url="{{ url_for('workspace.save_outstanding_edit', sd=run.sd) }}"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/ag-grid/ag-grid-community.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/outstanding_edit.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New run{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-3">
+  <a class="link-secondary text-decoration-none" href="{{ url_for('runs.index') }}">&larr; Runs</a>
+  <h1 class="h4 m-0">New run</h1>
+</div>
+<form method="post" class="card card-body new-run-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="sd">Settlement date</label>
+  <input id="sd" name="sd" type="date" class="form-control {{ 'is-invalid' if error }}"
+         value="{{ sd.isoformat() if sd else '' }}" required>
+  {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+  <button class="btn btn-primary mt-3" type="submit">Continue</button>
+</form>
+{% endblock %}

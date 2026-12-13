@@ -1,0 +1,147 @@
+{% extends "workspace/_layout.html" %}
+{% macro balance_row(currency, version) %}
+  {% set v = version.validation or {} %}
+  {% set diff = version.sgd_difference if currency == 'SGD' else version.usd_difference %}
+  <tr>
+    <th scope="row">{{ currency }}</th>
+    <td class="text-end">{{ (v.get('totals') or {}).get(currency)|money_text }}</td>
+    <td class="text-end">{{ (v.get('closing') or {}).get(currency)|money_text }}</td>
+    <td class="text-end">{{ diff|money if diff is not none else '—' }}</td>
+    <td>
+      {% if diff is none %}<span class="text-muted">No closing balance</span>
+      {% elif diff == 0 %}<span class="badge border bg-success-subtle text-success-emphasis border-success-subtle">Balanced</span>
+      {% else %}<span class="badge border bg-danger-subtle text-danger-emphasis border-danger-subtle">Not balanced</span>{% endif %}
+    </td>
+  </tr>
+{% endmacro %}
+{% macro values_text(values) -%}
+  {%- for name, value in (values or {}).items() -%}<div><span class="text-muted">{{ name }}:</span> {{ value if value != '' else '—' }}</div>{%- endfor -%}
+{%- endmacro %}
+{% block workspace %}
+{% if not close %}
+<p class="text-muted">Run the close first</p>
+{% else %}
+{% set has_final = latest and current %}
+{% if can_upload %}
+<div class="row g-3 mb-4 outstanding-options">
+  <div class="col-md-6">
+    <section class="card h-100" aria-labelledby="option-online">
+      <div class="card-body">
+        <h2 class="h6 mb-3" id="option-online"><span class="option-number">1</span>Edit online</h2>
+        <a class="btn btn-sm btn-primary" id="edit-online" href="{{ url_for('workspace.edit_outstanding', sd=run.sd) }}">{{ 'Edit final' if has_final else 'Edit draft' }}</a>
+      </div>
+    </section>
+  </div>
+  <div class="col-md-6">
+    <section class="card h-100" aria-labelledby="option-excel">
+      <div class="card-body">
+        <h2 class="h6 mb-3" id="option-excel"><span class="option-number">2</span>Edit in Excel and upload</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if draft_available %}
+          <a class="btn btn-sm btn-outline-secondary text-nowrap" href="{{ url_for('workspace.download_output', sd=run.sd, kind='outstanding_draft') }}">Download draft</a>
+          {% endif %}
+          {% if has_final %}
+          <a class="btn btn-sm btn-outline-secondary text-nowrap" href="{{ url_for('workspace.download_outstanding', sd=run.sd, version_id=latest.id) }}">Download final</a>
+          {% endif %}
+          <form method="post" enctype="multipart/form-data" action="{{ url_for('workspace.upload_outstanding', sd=run.sd) }}" class="d-flex gap-2 align-items-center outstanding-upload">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="visually-hidden" for="final-file">Final Outstanding Report</label>
+            <input class="form-control form-control-sm" type="file" id="final-file" name="file" accept=".xlsx,.xlsm" required>
+            <button class="btn btn-sm btn-primary text-nowrap">Upload final</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% else %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  {% if draft_available %}
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('workspace.download_output', sd=run.sd, kind='outstanding_draft') }}">Outstanding draft</a>
+  {% endif %}
+  {% if run.close_stale %}
+  <span class="text-danger small">The close is out of date: run it again</span>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if not latest %}
+<p class="text-muted">No final report</p>
+{% else %}
+<section class="mb-4">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h2 class="h6 m-0">Final report</h2>
+    <a href="{{ url_for('workspace.download_outstanding', sd=run.sd, version_id=latest.id) }}">{{ (latest.validation or {}).get('name') or 'Download' }}</a>
+    <span class="text-muted small">{{ 'Saved in the browser' if (latest.validation or {}).get('source') == 'web' else 'Uploaded' }} · {{ latest.created_at|local_dt }}</span>
+    {% if not current %}<span class="badge border bg-warning-subtle text-warning-emphasis border-warning-subtle">Out of date: save again</span>{% endif %}
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <table class="table table-sm align-middle small balance-table">
+        <thead class="table-light"><tr><th></th><th class="text-end">Report total</th><th class="text-end">Bank Statement closing</th><th class="text-end">Difference</th><th></th></tr></thead>
+        <tbody>{{ balance_row('SGD', latest) }}{{ balance_row('USD', latest) }}</tbody>
+      </table>
+    </div>
+    <div class="col-lg-5 small">
+      {% set to_fill = (latest.validation or {}).get('to_fill') or [] %}
+      <div class="mb-1">Yellow cells to fill:
+        {% if to_fill %}<span class="text-danger fw-semibold">{{ to_fill|length }}</span>
+        <span class="text-muted">({% for c in to_fill[:4] %}{{ c[0] }} {{ c[3] }} row {{ c[2] }}{{ ', ' if not loop.last }}{% endfor %}{{ '…' if to_fill|length > 4 }})</span>
+        {% else %}0{% endif %}</div>
+      {% set dates = (latest.validation or {}).get('statement_dates') or {} %}
+      <div>Statement date:
+        {% for c, d in dates.items() %}{{ c }} {{ d|iso_date if d else '—' }}{% if d and d != run.sd.isoformat() %} <span class="text-danger">(not the SD)</span>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <h2 class="h6 m-0">Differences from the draft <span class="text-muted fw-normal">· {{ latest.diffs|length }}</span></h2>
+    {% if missing %}<span class="badge border bg-warning-subtle text-warning-emphasis border-warning-subtle">{{ missing }} without a reason</span>{% endif %}
+  </div>
+  {% if latest.diffs %}
+  <form method="post" action="{{ url_for('workspace.save_outstanding_reasons', sd=run.sd) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle small diff-table">
+      <thead class="table-light"><tr><th>Section</th><th>Row</th><th>Change</th><th>Draft</th><th>Final</th><th class="w-25">Reason</th></tr></thead>
+      <tbody>
+      {% for d in latest.diffs|sort(attribute='id') %}
+        <tr>
+          <td class="text-nowrap">{{ d.section }}</td>
+          <td class="text-nowrap">{{ d.row_key }}</td>
+          <td><span class="badge text-bg-light border">{{ labels[d.change_type] }}</span></td>
+          <td>{{ values_text(d.draft_value) }}</td>
+          <td>{{ values_text(d.final_value) }}</td>
+          <td>
+            {% if can_edit %}
+            <textarea class="form-control form-control-sm" name="reason-{{ d.id }}" rows="2" maxlength="2000" aria-label="Reason">{{ d.reason or '' }}</textarea>
+            {% else %}{{ d.reason or '' }}{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if can_edit %}<button class="btn btn-sm btn-primary">Save reasons</button>{% endif %}
+  </form>
+  {% else %}
+  <p class="text-muted small">The final report is the same as the draft</p>
+  {% endif %}
+</section>
+
+{% if earlier %}
+<section class="mt-4">
+  <h2 class="h6">Earlier uploads</h2>
+  <ul class="small list-unstyled">
+  {% for v in earlier %}
+    <li><a href="{{ url_for('workspace.download_outstanding', sd=run.sd, version_id=v.id) }}">{{ (v.validation or {}).get('name') or ('Upload ' ~ v.id) }}</a> · {{ v.created_at|local_dt }}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

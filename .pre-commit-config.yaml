@@ -1,0 +1,31 @@
+# Install once per clone:  pre-commit install
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+        exclude: ^app/static/vendor/   # pinned third-party libraries
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^(engine/|app/static/vendor/)
+      - id: trailing-whitespace
+        exclude: ^(engine/|app/static/vendor/)
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6   # same version as requirements-dev.txt
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: block-company-files
+        name: Block company data files (only demo_data/ may hold spreadsheets and PDFs)
+        language: fail
+        entry: "Company data files must not be committed:"
+        files: '\.(xlsx|xls|xlsm|pdf|csv|db|sqlite3)$'
+        exclude: '^demo_data/'

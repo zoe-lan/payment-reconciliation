@@ -1,0 +1,53 @@
+{% extends "workspace/_layout.html" %}
+{% from "workspace/_sections.html" import section_tables %}
+{% block workspace %}
+{% if not sections %}
+<p class="text-muted">No late payments</p>
+{% elif open_late %}
+<p><span class="badge border bg-warning-subtle text-warning-emphasis border-warning-subtle">{{ open_late }} to confirm</span></p>
+{% endif %}
+{% call(section, row) section_tables(sections, extra_header='Decision') %}
+  {% set item = section['items'].get(row.id) %}
+  {% if item %}
+    {% if item.decision %}
+      <div class="d-flex flex-wrap align-items-center gap-1">
+        <span class="badge {{ 'bg-success-subtle text-success-emphasis' if item.decision.decision == 'confirm' else 'bg-secondary-subtle text-secondary-emphasis' }} border">
+          {{ 'Confirmed' if item.decision.decision == 'confirm' else 'Not this trade' }}</span>
+        {% if item.decision.bank_ref and item.kind == 'dnr' %}<span>{{ item.decision.bank_ref }}</span>{% endif %}
+      </div>
+      <div class="text-muted">{{ item.decision.decided_by.display_name if item.decision.decided_by }} · {{ item.decision.decided_at|local_dt }}</div>
+      {% if item.decision.reason %}<div>{{ item.decision.reason }}</div>{% endif %}
+      {% if can_decide %}
+      <form method="post" action="{{ url_for('workspace.decide_late', sd=run.sd) }}" class="mt-1">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="key" value="{{ item.key }}">
+        <button class="btn btn-link btn-sm p-0" name="action" value="remove">Remove</button>
+      </form>
+      {% endif %}
+    {% elif item.kind == 'late' and item.needs_decision %}
+      {% if can_decide %}
+      <form method="post" action="{{ url_for('workspace.decide_late', sd=run.sd) }}" class="late-decision">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="key" value="{{ item.key }}">
+        <input class="form-control form-control-sm mb-1" name="reason" maxlength="2000" placeholder="Reason" aria-label="Reason">
+        <div class="d-flex gap-1">
+          <button class="btn btn-sm btn-primary" name="decision" value="confirm">Confirm</button>
+          <button class="btn btn-sm btn-outline-secondary" name="decision" value="advance">Not this trade</button>
+        </div>
+      </form>
+      {% else %}<span class="text-warning-emphasis">To confirm</span>{% endif %}
+    {% elif item.kind == 'dnr' %}
+      {% if can_decide %}
+      <form method="post" action="{{ url_for('workspace.decide_late', sd=run.sd) }}" class="late-decision">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="key" value="{{ item.key }}">
+        <input type="hidden" name="decision" value="confirm">
+        <input class="form-control form-control-sm mb-1" name="bank_ref" maxlength="16" placeholder="Debit bank ref" aria-label="Debit bank reference">
+        <input class="form-control form-control-sm mb-1" name="reason" maxlength="2000" placeholder="Reason" aria-label="Reason">
+        <button class="btn btn-sm btn-primary">Confirm</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endcall %}
+{% endblock %}

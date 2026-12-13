@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="d-flex align-items-baseline gap-3 mb-4">
+  <h1 class="h4 m-0">Home</h1>
+  <span class="text-muted small">{{ now_utc|local_dt('%A, %d %b %Y') }}</span>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card tile h-100"><div class="card-body">
+      <div class="tile-label">Latest SD</div>
+      {% if latest %}
+      <div class="tile-value"><a class="text-reset text-decoration-none" href="{{ url_for('workspace.results_page', sd=latest.sd) }}">{{ latest.sd|sd }}</a></div>
+      <div class="mt-1">{{ status_badge(latest.status) }}</div>
+      {% else %}<div class="tile-value">—</div>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card tile h-100"><div class="card-body">
+      <div class="tile-label">Not finalised</div>
+      <div class="tile-value">{{ latest_figures.not_finalised if latest_figures else '—' }}</div>
+      {% if open_by_status %}
+      <div class="small text-muted">{% for s, n in open_by_status.items() %}{{ s }} {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card tile h-100"><div class="card-body">
+      <div class="tile-label">Balance difference</div>
+      {% if latest and (latest.sgd_difference is not none or latest.usd_difference is not none) %}
+      <div class="tile-value">{{ latest.sgd_difference|money }} / {{ latest.usd_difference|money }}</div>
+      <div class="small text-muted">SGD / USD</div>
+      {% else %}
+      <div class="tile-value">—</div>
+      <div class="small text-muted">Available after close</div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card tile h-100"><div class="card-body">
+      <div class="tile-label">Awaiting review</div>
+      <div class="tile-value">{{ awaiting_review|length }} SD</div>
+      {% if awaiting_review %}
+      <div class="small text-muted">{% for r in awaiting_review %}SD {{ r.sd|sd }}{{ ', ' if not loop.last }}{% endfor %}</div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h6 m-0">{% if latest %}SD {{ latest.sd|sd }}{% else %}Latest SD{% endif %}</h2>
+        {% if breakdown.default %}
+        <div class="btn-group btn-group-sm" role="group" aria-label="Stage" id="stage-buttons">
+          {% for key, label in stage_labels.items() %}
+          {% set available = breakdown.stages.get(key) %}
+          <button type="button" class="btn btn-outline-secondary" data-stage="{{ key }}"
+                  {% if not available %}disabled title="Available after {{ 'close' if key == 'close' else 'upload' }}"{% endif %}>{{ label }}</button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% if breakdown.default %}
+      <div class="stage-chart" id="stage-chart"
+           data-stages='{{ breakdown.stages|tojson }}' data-default="{{ breakdown.default }}">
+        <div class="stage-donut">
+          <canvas id="stage-donut" role="img" aria-label="Trades by status for the selected stage"></canvas>
+          <div class="stage-centre" aria-hidden="true">
+            <span class="stage-centre-value" id="stage-centre-value"></span>
+            <span class="stage-centre-label" id="stage-centre-label"></span>
+          </div>
+        </div>
+        <ul class="stage-legend list-unstyled m-0" id="stage-legend"></ul>
+      </div>
+      {% else %}
+      <p class="text-muted m-0">No results yet</p>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">{{ 'Awaiting my review' if current_user.has_role('checker') and not current_user.has_role('maker') else 'My tasks' }}</h2>
+      {% if tasks %}
+      <ul class="list-unstyled m-0">
+        {% for t in tasks %}
+        <li class="d-flex justify-content-between align-items-center py-2 border-top">
+          <span>SD {{ t.run.sd|sd }}: {{ t.text }}</span>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('workspace.results_page', sd=t.run.sd) }}">{{ t.action }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted m-0">Nothing to do</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+{% if series %}
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h6">Auto-match rate, last 30 SDs</h2>
+  <div class="chart-box chart-box-short"><canvas id="auto-match-chart" role="img" aria-label="Auto-match rate per SD" data-series='{{ series|tojson }}'></canvas></div>
+</div></div>
+{% endif %}
+
+<div class="card"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 m-0">Recent runs</h2>
+    <a class="small" href="{{ url_for('runs.index') }}">View all</a>
+  </div>
+  {% include "runs/_table.html" %}
+</div></div>
+{% endblock %}
+{% block scripts %}
+{% if series or breakdown.default %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endif %}
+{% endblock %}

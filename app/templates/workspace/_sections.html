@@ -1,0 +1,34 @@
+{% from "_macros.html" import fill_style %}
+{% macro section_tables(sections, empty_label='None', extra_header=None) -%}
+{% for section in sections %}
+<section class="mb-4">
+  <h2 class="h6 mb-2">{{ section.title or '' }} <span class="text-muted fw-normal">· {{ section.rows|length }}</span></h2>
+  {% if section.rows %}
+  <div class="table-responsive">
+  <table class="table table-sm table-bordered align-middle small late-table">
+    <thead class="table-light"><tr>{% for c in section.columns %}<th>{{ c }}</th>{% endfor %}{% if extra_header and section.get('items') %}<th>{{ extra_header }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for row in section.rows %}
+      <tr>
+      {% for value in row.data['values'] %}
+        {% set col = section.columns[loop.index0] %}
+        <td {% if row.colour and (row.data.get('fill_row') or loop.first) %}{{ fill_style(row.colour) }}{% endif %}
+            class="{{ 'text-end' if col in section.money_columns }}">
+          {%- if value is none -%}
+          {%- elif col in section.money_columns and value is number -%}{{ '{:,.2f}'.format(value) }}
+          {%- elif value is string and value|length >= 10 and value[4] == '-' and value[7] == '-' -%}{{ value[:10]|iso_date }}
+          {%- else -%}{{ value }}{%- endif -%}
+        </td>
+      {% endfor %}
+      {% if extra_header and section.get('items') %}<td class="decision-cell">{{ caller(section, row) }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="text-muted small">{{ empty_label }}</p>
+  {% endif %}
+</section>
+{% endfor %}
+{%- endmacro %}

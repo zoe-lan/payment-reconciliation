@@ -1,0 +1,44 @@
+# ---- Company data, databases and secrets never go into Git ----
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+instance/
+storage/
+engine/data/
+engine/output/
+engine/tests/data/
+# site-specific engine settings (template: engine/config.example.ini)
+engine/config.ini
+engine/hist_config.ini
+*.xlsx
+*.xls
+*.xlsm
+*.pdf
+*.csv
+!demo_data/**
+demo_data/*/output/
+demo_data/*/.state/
+
+# ---- Python ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# ---- Tools and OS ----
+bootstrap.log
+test-results/
+playwright-report/
+.DS_Store
+~$*
+.idea/
+.vscode/

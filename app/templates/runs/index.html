@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Runs{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 m-0">Runs</h1>
+  {% if current_user.has_role('maker') %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('runs.new') }}">New run</a>
+  {% endif %}
+</div>
+<form method="get" class="row g-2 align-items-end mb-3">
+  <div class="col-auto">
+    <label class="form-label small mb-1" for="f-status">Status</label>
+    <select id="f-status" name="status" class="form-select form-select-sm">
+      <option value="">All</option>
+      {% for s in statuses %}
+      <option value="{{ s.value }}" {{ 'selected' if s.value == filters.status }}>{{ s.value|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <label class="form-label small mb-1" for="f-from">SD from</label>
+    <input id="f-from" type="date" name="sd_from" value="{{ filters.sd_from or '' }}" class="form-control form-control-sm">
+  </div>
+  <div class="col-auto">
+    <label class="form-label small mb-1" for="f-to">SD to</label>
+    <input id="f-to" type="date" name="sd_to" value="{{ filters.sd_to or '' }}" class="form-control form-control-sm">
+  </div>
+  <div class="col-auto">
+    <label class="form-label small mb-1" for="f-maker">Maker</label>
+    <select id="f-maker" name="maker" class="form-select form-select-sm">
+      <option value="">All</option>
+      {% for m in makers %}
+      <option value="{{ m.id }}" {{ 'selected' if m.id == filters.maker }}>{{ m.display_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-sm btn-outline-secondary" type="submit">Apply</button>
+  </div>
+</form>
+{% set recent = runs %}
+{% include "runs/_table.html" %}
+{% endblock %}

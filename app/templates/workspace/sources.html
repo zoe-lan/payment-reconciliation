@@ -1,0 +1,42 @@
+{% extends "workspace/_layout.html" %}
+{% block workspace %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  <ul class="nav nav-pills">
+    {% for key, label in source_tabs %}
+    <li class="nav-item">
+      <a class="nav-link py-1 {{ 'active' if sheet == key }}" href="{{ url_for('workspace.sources', sd=run.sd, sheet=key) }}">{{ label }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if sheet == 'bank_credits' %}
+  <div class="btn-group btn-group-sm ms-2" role="group" aria-label="Currency">
+    {% for c in currencies %}
+    <a class="btn {{ 'btn-secondary' if c == currency else 'btn-outline-secondary' }}" href="{{ url_for('workspace.sources', sd=run.sd, sheet=sheet, currency=c) }}">{{ c }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="ms-auto d-flex align-items-center gap-2">
+    {% if sheet_key %}
+    <input id="quick-filter" type="search" class="form-control form-control-sm w-auto" placeholder="Search" aria-label="Search">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('workspace.download_sheet', sd=run.sd, key=sheet_key) }}">Download sheet (Excel)</a>
+    {% endif %}
+  </div>
+</div>
+{% if legend %}
+<div class="d-flex flex-wrap gap-3 small mb-2 legend">
+  {% for colour, label in legend %}
+  <span class="d-inline-flex align-items-center gap-1"><span class="swatch" {% if colour %}style="background:#{{ colour }}"{% endif %}></span>{{ label }}</span>
+  {% endfor %}
+</div>
+{% endif %}
+{% if sheet_key %}
+<div id="sheet-grid" class="ag-theme-quartz grid-tall" data-url="{{ url_for('api.sheet', sd=run.sd, key=sheet_key) }}"></div>
+{% else %}
+<p class="text-muted">Not in this result</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/ag-grid/ag-grid-community.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sheet.js') }}"></script>
+{% endblock %}

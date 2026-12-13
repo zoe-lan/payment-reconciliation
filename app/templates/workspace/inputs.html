@@ -1,0 +1,14 @@
+{% extends "workspace/_layout.html" %}
+{% block inputs %}
+<div id="upload-messages" class="upload-messages" aria-live="polite"></div>
+<div id="inputs"
+     data-upload-url="{{ url_for('workspace.upload_input', sd=run.sd) }}"
+     data-match-url="{{ url_for('workspace.start_matching', sd=run.sd) }}"
+     data-status-url="{{ url_for('api.matching_status', sd=run.sd) }}"
+     data-results-url="{{ url_for('workspace.results_page', sd=run.sd) }}">
+  {% include "workspace/_inputs_panel.html" %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/inputs.js') }}"></script>
+{% endblock %}

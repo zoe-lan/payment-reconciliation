@@ -1,0 +1,117 @@
+{% extends "workspace/_layout.html" %}
+{% from "workspace/_sections.html" import section_tables %}
+{% block workspace %}
+<div class="card run-bar mb-3" id="close-panel"
+     data-start-url="{{ url_for('workspace.start_close', sd=run.sd) }}"
+     data-status-url="{{ url_for('api.closing_status', sd=run.sd) }}">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <div class="flex-grow-1 run-summary">
+      {% if running %}
+        <div>Running</div>
+      {% elif checks and checks.blockers %}
+        <div class="text-danger">Cannot close yet: {{ checks.blockers|join('; ') }}</div>
+      {% elif checks %}
+        <div class="text-success">Ready to close</div>
+      {% endif %}
+      {% if latest and not running %}
+        <div class="small text-muted mt-1">
+          Last close {{ latest.finished_at|local_dt if latest.finished_at else '' }}:
+          {% if latest.status == 'succeeded' %}finished{% if run.close_stale %} · <span class="text-danger">out of date: run the close again</span>{% endif %}
+          {% else %}<span class="text-danger">{{ latest.message }}</span>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <div id="run-progress" class="run-progress {{ '' if running else 'd-none' }}" data-latest-id="{{ latest.id if latest else 0 }}" {% if running %}data-active="1"{% endif %}>
+      <div class="d-flex justify-content-between small mb-1">
+        <span id="run-message">{{ latest.message if running else '' }}</span>
+        <span id="run-percent">{{ (latest.progress ~ '%') if running else '' }}</span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Close progress">
+        <div class="progress-bar" id="run-bar" style="width: {{ latest.progress if running else 0 }}%"></div>
+      </div>
+    </div>
+    {% if current_user.has_role('maker') %}
+    <button type="button" id="run-close" class="btn btn-primary" {{ '' if can_run else 'disabled' }}>Run close</button>
+    {% endif %}
+  </div>
+</div>
+
+{% if downloads %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="downloads">
+  <span class="small text-muted me-1">Downloads</span>
+  {% for kind, label in downloads.items() %}
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('workspace.download_output', sd=run.sd, kind=kind) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if close %}
+<ul class="nav nav-pills mb-3">
+  {% for key, label in views.items() %}
+  <li class="nav-item"><a class="nav-link py-1 {{ 'active' if view == key }}" href="{{ url_for('workspace.close_page', sd=run.sd, view=key) }}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+
+{% if view == 'summary' %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Balance check</h2>
+      <table class="table table-sm align-middle mb-0">
+        {% for b in facts.balances %}
+        <tr><td class="fw-medium">{{ b.currency }}</td><td class="small">{{ b.text }}</td>
+          <td class="text-end"><span class="badge input-status {{ 'input-ready' if b.balanced else 'input-missing' }}">{{ 'Balanced' if b.balanced else 'Not balanced' }}</span></td></tr>
+        {% endfor %}
+      </table>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Outstanding draft</h2>
+      {% if facts.deleted %}
+      <p class="small mb-1">{{ facts.deleted.text }}</p>
+      {% if facts.deleted.detail %}<p class="small text-muted mb-0">{{ facts.deleted.detail }}</p>{% endif %}
+      {% endif %}
+    </div></div>
+  </div>
+  {% if facts.please_check %}
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Please check <span class="text-muted fw-normal">· {{ facts.please_check|length }}</span></h2>
+      <ul class="small mb-0 please-check">
+        {% for item in facts.please_check %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    </div></div>
+  </div>
+  {% endif %}
+</div>
+{% elif view in ('settlement', 'late') %}
+{{ section_tables(sections) }}
+{% else %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+  {% if sub_tabs %}
+  <div class="btn-group btn-group-sm" role="group">
+    {% for key, label in sub_tabs.items() %}
+    <a class="btn {{ 'btn-secondary' if key == sub else 'btn-outline-secondary' }}"
+       href="{{ url_for('workspace.close_page', sd=run.sd, view=view, page=key if view == 'commission' else None, currency=key if view == 'bank_statement' else None) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if sheet_key %}
+  <input id="quick-filter" type="search" class="form-control form-control-sm w-auto ms-auto" placeholder="Search" aria-label="Search">
+  {% endif %}
+</div>
+{% if sheet_key %}
+<div id="sheet-grid" class="ag-theme-quartz grid-tall" data-url="{{ url_for('api.sheet', sd=run.sd, key=sheet_key, of='close') }}"></div>
+{% else %}
+<p class="text-muted">Not in this close</p>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/ag-grid/ag-grid-community.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grid.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sheet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/close.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-expand-md navbar-dark app-nav">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{{ url_for('home.index') }}">{{ app_name }}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+            aria-controls="nav" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      {% set ep = request.endpoint or '' %}
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('home.') }}" href="{{ url_for('home.index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('runs.') or ep.startswith('workspace.') }}" href="{{ url_for('runs.index') }}">Runs</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('reports.') }}" href="{{ url_for('reports.index') }}">Reports</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('mapping.') }}" href="{{ url_for('mapping.index') }}">Mapping</a></li>
+        {% if current_user.has_role('admin') %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('users.') }}" href="{{ url_for('users.index') }}">Users</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-3 text-light small">
+        <span>{{ current_user.display_name }}</span>
+        <span>{% for role in current_user.role_names %}<span class="badge text-bg-light me-1">{{ role|capitalize }}</span>{% endfor %}</span>
+        <a class="link-light" href="{{ url_for('auth.change_password') }}">Password</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="{% block main_class %}container-fluid py-4 px-4{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category if category in ['success', 'danger', 'warning', 'info'] else 'info' }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

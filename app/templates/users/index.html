@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h4 m-0">Users</h1>
+  <a class="btn btn-sm btn-primary" href="{{ url_for('users.create') }}">New user</a>
+</div>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>Name</th><th>Username</th><th>Roles</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr class="{{ 'text-muted' if not u.is_active }}">
+      <td>{{ u.display_name }}</td>
+      <td>{{ u.username }}</td>
+      <td>{% for r in u.role_names %}<span class="badge border bg-secondary-subtle text-secondary-emphasis border-secondary-subtle me-1">{{ r|capitalize }}</span>{% endfor %}</td>
+      <td>
+        {% if not u.is_active %}Inactive
+        {% elif u.locked_until and u.locked_until > now_utc %}Locked
+        {% else %}Active{% endif %}
+      </td>
+      <td>{{ u.last_login_at|local_dt }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('users.edit', user_id=u.id) }}">Edit</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

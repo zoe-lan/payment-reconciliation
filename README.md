@@ -6,12 +6,6 @@ A rule engine matches every subscription and redemption to the bank statement. A
 day from file upload to an Outstanding Report that balances to the bank to the cent, approved and locked by
 a second person.
 
-[![CI](https://github.com/zoe-lan/payment-reconciliation/actions/workflows/ci.yml/badge.svg)](https://github.com/zoe-lan/payment-reconciliation/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/zoe-lan/payment-reconciliation/actions/workflows/codeql.yml/badge.svg)](https://github.com/zoe-lan/payment-reconciliation/actions/workflows/codeql.yml)
-![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-
 <p align="center">
   <img src="docs/screenshots/demo-tour.gif" width="900" alt="A tour of one settlement date: dashboard, inputs, results, match evidence, Outstanding Report, review and reports">
 </p>
@@ -248,7 +242,3 @@ demo_data/      fictitious input files
 docs/           architecture decision records, screenshots
 scripts/        demo data generators
 ```
-
-This repository is produced from a private working repository by an export script that replaces
-company-specific names with fictitious ones, ships demo data only and fails if any listed name remains
-([ADR-009](docs/adr/0009-repositories.md)).

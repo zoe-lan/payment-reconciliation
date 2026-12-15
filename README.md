@@ -160,7 +160,7 @@ Ten architecture decision records explain the main choices and the alternatives 
 | Data and databases | 18-table schema, migrations, development on SQLite, production on PostgreSQL | PostgreSQL, SQLite |
 | Testing | Unit, integration, engine and end-to-end browser tests; coverage gate | pytest, Playwright, coverage.py |
 | DevSecOps | CI on every change; security lint; static type checks; dependency audit; weekly dependency updates; code scanning | GitHub Actions, ruff (bandit rules), mypy, pip-audit, Dependabot, CodeQL |
-| Operations | One-command environment; health endpoint; structured JSON logs with a request id | Docker Compose, gunicorn |
+| Operations | One-command environment; health endpoint; structured JSON logs with a request id; tested backup and restore | Docker Compose, gunicorn, pg_dump |
 
 ## Delivery approach
 
@@ -219,6 +219,13 @@ pytest -m demo         # the whole demo month through the system (about 8 minute
 mypy                   # static type check of app/ (settings in pyproject.toml)
 ```
 
+### Backup and restore
+
+```bash
+scripts/backup.sh                              # database and files into backups/<date-time>/, kept 30 days
+scripts/restore.sh backups/20261215-020000     # into an empty database; steps in docs/backup.md
+```
+
 ## Demo data
 
 All names are invented: the fund house (Northwind) and its funds, the dealers, the platforms (Platform A,
@@ -240,6 +247,6 @@ engine/         rule engine (command line: run_recon.py, run_close.py) and its t
 migrations/     database migrations
 tests/          unit, integration, engine and browser tests
 demo_data/      fictitious input files
-docs/           architecture decision records, screenshots
-scripts/        demo data generators
+docs/           architecture decision records, backup and restore guide, screenshots
+scripts/        demo data generators, backup and restore
 ```

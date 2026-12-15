@@ -6,7 +6,7 @@ import json
 import logging
 import sys
 
-from app.logging_setup import JsonFormatter, RequestIdFilter
+from app.logging_setup import JsonFormatter, RequestIdFilter, one_line
 
 
 def test_a_record_becomes_one_json_line():
@@ -50,3 +50,8 @@ def test_each_request_is_logged_once_with_its_id(client, caplog):
     generated = response.headers["X-Request-ID"]
     assert generated != "not valid!" and len(generated) == 16
     assert not [r for r in caplog.records if r.name == "app.request"]  # the health check is not logged
+
+
+def test_request_text_cannot_start_a_new_log_line():
+    assert one_line("/runs\nINFO fake entry\r") == "/runs\\nINFO fake entry\\r"
+    assert one_line("/runs/2026-11-03") == "/runs/2026-11-03"

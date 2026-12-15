@@ -261,13 +261,14 @@ def find_late_payments(sd: date, os_rows: pd.DataFrame, credits: pd.DataFrame, u
 
 # ======================= Debit Not Realized paid later =======================
 DNR_ROW = re.compile(r"Payment for Trade ref\s*(\d{6,8})\s*withheld", re.I)
+DNR_ROW_ANY = re.compile(r"Payment for Trade ref\s*\d{6,8}\s*withheld", re.I)   # the same rows, no group to extract
 
 
 def dnr_rows(os_rows: pd.DataFrame) -> pd.DataFrame:
     """Redemption payments held back in the previous report (Debits not realized, 'Payment for Trade ref X withheld')."""
     if os_rows is None or os_rows.empty:
         return pd.DataFrame()
-    x = os_rows[(os_rows["Section"] != CNR) & os_rows["Description"].astype(str).str.contains(DNR_ROW)]
+    x = os_rows[(os_rows["Section"] != CNR) & os_rows["Description"].astype(str).str.contains(DNR_ROW_ANY)]
     return x.assign(TR=x["Description"].astype(str).str.extract(DNR_ROW, expand=False))
 
 

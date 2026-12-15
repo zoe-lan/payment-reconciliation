@@ -19,6 +19,9 @@ from app.extensions import db
 from app.models import FileType, InputFile, User
 
 CHUNK = 1024 * 1024
+# The file types the store keeps (the engine reads Excel and PDF). Stored and temporary names end in one of
+# these constants, never in text taken from an uploaded file name.
+SUFFIXES = (".xlsx", ".xlsm", ".xls", ".pdf")
 
 
 def root() -> Path:
@@ -31,6 +34,15 @@ def sha256_of(path: Path) -> str:
         for block in iter(lambda: handle.read(CHUNK), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def safe_suffix(name: str) -> str:
+    """The suffix of `name` when it is one of SUFFIXES (lower case), else ""."""
+    wanted = Path(name).suffix.lower()
+    for suffix in SUFFIXES:
+        if wanted == suffix:
+            return suffix
+    return ""
 
 
 def resolve(stored_path: str) -> Path:
@@ -56,7 +68,7 @@ def store_input(
     existing = db.session.scalars(select(InputFile).where(InputFile.sha256 == sha)).first()
     if existing is not None:
         return existing
-    suffix = source.suffix.lower()[:10]
+    suffix = safe_suffix(source.name)
     relative = Path("inputs") / sha[:2] / f"{sha}{suffix}"
     target = root() / relative
     target.parent.mkdir(parents=True, exist_ok=True)

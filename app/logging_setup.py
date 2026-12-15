@@ -28,6 +28,12 @@ SKIPPED_ENDPOINTS = {"static", "api.health"}
 request_logger = logging.getLogger("app.request")
 
 
+def one_line(text: str) -> str:
+    """Text from the request, made safe for a log line: a line break in it (an encoded %0A in the path)
+    would otherwise start a fake log line in the text format."""
+    return text.replace("\r", "\\r").replace("\n", "\\n")
+
+
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         entry = {
@@ -91,15 +97,16 @@ def _register_request_log(app: Flask) -> None:
             response.headers.setdefault(REQUEST_ID_HEADER, request_id)
         if request.endpoint in SKIPPED_ENDPOINTS or "request_started" not in g:
             return response
+        method, path = one_line(request.method), one_line(request.path)
         request_logger.info(
             "%s %s %s",
-            request.method,
-            request.path,
+            method,
+            path,
             response.status_code,
             extra={
                 "request_id": request_id,
-                "method": request.method,
-                "path": request.path,
+                "method": method,
+                "path": path,
                 "status": response.status_code,
                 "duration_ms": round((time.perf_counter() - g.request_started) * 1000, 1),
                 "user_id": current_user.id if current_user.is_authenticated else None,

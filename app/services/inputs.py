@@ -278,7 +278,7 @@ def upload(run: Run, file: FileStorage, user: User, expected: FileType | None = 
     tmp_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(dir=tmp_root))
     try:
-        temp = folder / f"upload{Path(name).suffix.lower()[:10]}"
+        temp = folder / f"upload{storage.safe_suffix(name)}"
         file.save(temp)
         try:
             found = recognise.identify(temp, name, run_sd=run.sd, fund_matrix_sheets=fund_matrix_sheets())

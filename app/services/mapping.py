@@ -206,7 +206,7 @@ def upload_version(kind: MappingKind, file: FileStorage, user: User) -> MappingV
     tmp_root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(dir=tmp_root))
     try:
-        temp = folder / f"upload{Path(name).suffix.lower()[:10]}"
+        temp = folder / f"upload{storage.safe_suffix(name)}"
         file.save(temp)
         sheets = reference.fund_matrix_sheets(current_app.config["ENGINE_CONFIG"])
         problems = reference.check(kind, temp, sheets)

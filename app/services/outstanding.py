@@ -131,7 +131,7 @@ def upload_final(run: Run, file: FileStorage, user: User) -> OutstandingVersion:
         raise ValidationFailed("Upload the report as an Excel file (.xlsx).")
     folder = temp_folder()
     try:
-        temp = folder / f"final{Path(name).suffix.lower()}"
+        temp = folder / f"final{storage.safe_suffix(name)}"
         file.save(temp)
         return store_final(run, close, temp, name, user)
     finally:

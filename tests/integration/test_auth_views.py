@@ -45,6 +45,25 @@ def test_redirect_after_sign_in_stays_on_this_site(client, users):
     assert login(client, "alex.tan", next_url="https://example.com/x").headers["Location"] == "/"
 
 
+@pytest.mark.parametrize(
+    ("next_url", "expected"),
+    [
+        ("//example.com/x", "/"),  # another host without a scheme
+        ("/\\example.com/x", "/"),  # browsers read "/\\" as "//"
+        ("javascript:alert(1)", "/"),
+        ("/no-such-page", "/"),
+        ("/static/app.css", "/"),
+        ("/runs?view=all&view=mine", "/runs?view=all&view=mine"),  # query kept
+        ("/runs?_external=1&_scheme=javascript", "/runs"),  # url_for options dropped
+    ],
+)
+def test_redirect_after_sign_in_only_to_pages_of_this_application(client, users, next_url, expected):
+    response = client.post(
+        "/login", query_string={"next": next_url}, data={"username": "alex.tan", "password": PASSWORD}
+    )
+    assert response.status_code == 302 and response.headers["Location"] == expected
+
+
 def test_first_sign_in_requires_new_password(client, make_user):
     make_user("new.user", [Role.VIEWER], must_change=True)
     login(client, "new.user")

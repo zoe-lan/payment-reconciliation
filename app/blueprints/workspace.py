@@ -3,8 +3,10 @@ US-13, US-15, US-16), sources (US-06), late payments (US-14), close and download
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
 from io import BytesIO
+from typing import cast
 
 from flask import (
     Blueprint,
@@ -21,6 +23,7 @@ from flask_login import current_user, login_required
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.worksheet import Worksheet
 
 from app import schemas, ui_colours
 from app.extensions import db
@@ -261,7 +264,9 @@ def _can_decide(run: Run) -> bool:
     return matching.active(run) is None and edit_lock.held_by_other(run, current_user) is None
 
 
-def _decision_reply(run: Run, engine_run: EngineRun, side: str, trans_number: str):
+def _decision_reply(run: Run, engine_run: EngineRun | None, side: str, trans_number: str):
+    if engine_run is None:
+        abort(404)
     open_counts = results.not_finalised_by_status(run, engine_run)
     return jsonify(
         trade=results.trade_detail(engine_run, side, trans_number, run),
@@ -354,7 +359,7 @@ def download_sheet(sd: date, key: str):
         abort(404)
     meta, rows = found
     wb = Workbook()  # the download keeps the Excel colours, as in the engine's own files
-    ws = wb.active
+    ws = cast(Worksheet, wb.active)  # a new workbook always has one worksheet
     ws.title = meta.get("title", key)[:31]
     ws.append(meta.get("columns", []))
     for cell in ws[1]:
@@ -713,7 +718,7 @@ def review_page(sd: date):
     )
 
 
-def _review_action(sd: date, action) -> object:
+def _review_action(sd: date, action: Callable[[Run], str]) -> object:
     run, _ = _load(sd)
     try:
         message = action(run)
@@ -728,20 +733,33 @@ def _review_action(sd: date, action) -> object:
 @bp.route("/<sd:sd>/review/submit", methods=["POST"])
 @roles_required(Role.MAKER)
 def submit_run(sd: date):
-    return _review_action(sd, lambda run: review.submit(run, current_user) or "Submitted for review.")
+    def act(run: Run) -> str:
+        review.submit(run, current_user)
+        return "Submitted for review."
+
+    return _review_action(sd, act)
 
 
 @bp.route("/<sd:sd>/review/approve", methods=["POST"])
 @roles_required(Role.CHECKER)
 def approve_run(sd: date):
-    return _review_action(sd, lambda run: review.approve(run, current_user) and "Approved and locked.")
+    def act(run: Run) -> str:
+        review.approve(run, current_user)
+        return "Approved and locked."
+
+    return _review_action(sd, act)
 
 
 @bp.route("/<sd:sd>/review/return", methods=["POST"])
 @roles_required(Role.CHECKER)
 def return_run(sd: date):
     comment = request.form.get("comment")
-    return _review_action(sd, lambda run: review.return_run(run, current_user, comment) or "Returned to the maker.")
+
+    def act(run: Run) -> str:
+        review.return_run(run, current_user, comment)
+        return "Returned to the maker."
+
+    return _review_action(sd, act)
 
 
 @bp.route("/<sd:sd>/downloads/official-outstanding")
@@ -750,9 +768,9 @@ def download_official(sd: date):
     run, _ = _load(sd)
     version = review.official(run)
     found = outstanding.file_of(version) if version else None
-    if found is None:
+    if version is None or found is None:
         abort(404)
-    return send_file(found[0], as_attachment=True, download_name=version.validation["name"])
+    return send_file(found[0], as_attachment=True, download_name=(version.validation or {})["name"])
 
 
 @bp.route("/<sd:sd>/audit")

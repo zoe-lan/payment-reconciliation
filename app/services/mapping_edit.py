@@ -19,6 +19,7 @@ from typing import Any
 
 from flask import current_app
 from openpyxl import load_workbook
+from openpyxl.cell.cell import Cell, MergedCell
 from openpyxl.utils import get_column_letter, range_boundaries
 from sqlalchemy import select
 
@@ -226,7 +227,8 @@ def sheet_with_draft(kind: MappingKind, sheet: str) -> dict[str, Any]:
         state = change.action if change else ""
         shown = list(values)
         if change and change.action == "edit":
-            shown = [change.after.get(c, v) if c else v for c, v in zip(table.columns, values, strict=False)]
+            after = change.after or {}
+            shown = [after.get(c, v) if c else v for c, v in zip(table.columns, values, strict=False)]
         rows.append({"key": str(number), "values": shown, "state": state})
     for change in draft(kind):
         if change.sheet == sheet and change.action == "add":
@@ -247,9 +249,10 @@ def sheet_with_draft(kind: MappingKind, sheet: str) -> dict[str, Any]:
 # ---------------------------------------------------------------- building and submitting
 
 
-def _copy_style(source, target) -> None:
+def _copy_style(source: Cell | MergedCell, target: Cell | MergedCell) -> None:
     if source.has_style:
-        target._style = copy(source._style)
+        # openpyxl's usual way to copy a whole style; _style is not in its type stubs
+        target._style = copy(source._style)  # type: ignore[union-attr]
 
 
 def _apply(path: Path, base: MappingVersion, changes: list[MappingChange]) -> None:
@@ -261,13 +264,15 @@ def _apply(path: Path, base: MappingVersion, changes: list[MappingChange]) -> No
     for sheet, items in by_sheet.items():
         ws = wb[sheet]
         table = mapping.table(base, sheet)
+        if table is None:
+            raise ValidationFailed(f"Sheet {sheet} is not in the current version.")
         column_of = {name: i + 1 for i, name in enumerate(table.columns) if name}
         for c in items:
-            if c.action == "edit":
+            if c.action == "edit" and c.excel_row is not None:
                 for name, value in (c.after or {}).items():
                     if name in column_of and value != (c.before or {}).get(name):
                         ws.cell(c.excel_row, column_of[name]).value = value
-        last = max(table.row_numbers or (table.header_row,))
+        last = max(table.row_numbers or (table.header_row or 1,))
         adds = [c for c in items if c.action == "add" and any(v not in (None, "") for v in (c.after or {}).values())]
         for offset, c in enumerate(adds, start=1):
             row = last + offset
@@ -275,12 +280,14 @@ def _apply(path: Path, base: MappingVersion, changes: list[MappingChange]) -> No
                 cell = ws.cell(row, col)
                 _copy_style(ws.cell(last, col), cell)
                 cell.value = (c.after or {}).get(name)
-        deletes = sorted((c.excel_row for c in items if c.action == "delete"), reverse=True)
+        deletes = sorted((c.excel_row for c in items if c.action == "delete" and c.excel_row is not None), reverse=True)
         new_last = last + len(adds)
         for row in deletes:
             ws.delete_rows(row)
         for xl_table in ws.tables.values():
             min_col, min_row, max_col, max_row = range_boundaries(xl_table.ref)
+            if min_col is None or min_row is None or max_col is None or max_row is None:
+                continue  # a whole-row or whole-column reference: nothing to follow
             if max_row >= last:  # the table holds the data rows: follow the rows added and deleted
                 max_row = new_last
             max_row -= sum(1 for row in deletes if row <= max_row)
@@ -402,9 +409,11 @@ def row_differences(version: MappingVersion, limit: int = 200) -> list[dict[str,
         for r in t.rows:
             if r not in old_rows:
                 found.append({"sheet": t.name, "change": "Added", "values": dict(zip(t.columns, r, strict=False))})
-        for r in prev.rows if prev else ():
-            if r not in new_rows:
-                found.append({"sheet": t.name, "change": "Removed", "values": dict(zip(prev.columns, r, strict=False))})
+        if prev is not None:
+            for r in prev.rows:
+                if r not in new_rows:
+                    values = dict(zip(prev.columns, r, strict=False))
+                    found.append({"sheet": t.name, "change": "Removed", "values": values})
         if len(found) >= limit:
             break
     return found[:limit]

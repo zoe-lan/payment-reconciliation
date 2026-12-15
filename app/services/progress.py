@@ -7,6 +7,7 @@ the current one; the next action names it and opens the page where it is done, f
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from app.models import Role, Run, RunStatus, User
 from app.services import decisions, finals, outstanding, prerun, results
@@ -28,7 +29,7 @@ class Progress:
     steps: list[Step]
     action: str | None = None  # what to do next, for the signed-in user
     action_tab: str | None = None
-    action_query: dict | None = None
+    action_query: dict[str, Any] | None = None
     waiting: str | None = None  # the next step is someone else's
 
     @property
@@ -50,7 +51,7 @@ def progress(run: Run, user: User) -> Progress:
     open_trades = len(finals.not_final(run, match)) if match else None
     open_late = len(decisions.open_late(run, match)) if match else None
     close_done = close is not None and not run.close_stale and run.status != RunStatus.PROCESSED.value
-    if final_current:
+    if final_current and final is not None:
         to_fill = len((final.validation or {}).get("to_fill", []))
         missing = outstanding.missing_reasons(final)
         balanced = final.sgd_difference == 0 and final.usd_difference == 0
@@ -107,10 +108,10 @@ def progress(run: Run, user: User) -> Progress:
     elif current.key == "matching":
         found.action = "Run matching"
     elif current.key == "finals":
-        found.action = f"Set the final status of {_plural(open_trades, 'trade')}"
+        found.action = f"Set the final status of {_plural(open_trades or 0, 'trade')}"
         found.action_query = {"open": 1}
     elif current.key == "late":
-        found.action = f"Confirm {_plural(open_late, 'late payment')}"
+        found.action = f"Confirm {_plural(open_late or 0, 'late payment')}"
     elif current.key == "close":
         found.action = "Run close again" if close is not None else "Run close"
     elif current.key == "outstanding":

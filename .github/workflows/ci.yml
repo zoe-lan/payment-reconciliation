@@ -41,6 +41,19 @@ jobs:
         # requirements-dev.txt pins every package (production ones included)
         run: pip-audit --requirement requirements-dev.txt --no-deps --disable-pip --progress-spinner off
 
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Static type check of app/ (settings in pyproject.toml)
+        run: mypy
+
   test:
     runs-on: ubuntu-latest
     strategy:

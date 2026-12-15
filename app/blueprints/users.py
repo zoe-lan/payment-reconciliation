@@ -37,7 +37,7 @@ def create():
     if form.validate_on_submit():
         try:
             user, temp = user_service.create_user(
-                current_user, form.username.data, form.display_name.data, form.roles.data
+                current_user, form.username.data or "", form.display_name.data or "", form.roles.data or []
             )
         except ValidationFailed as exc:
             flash(str(exc), "danger")
@@ -56,7 +56,7 @@ def edit(user_id: int):
     form.username.data = user.username  # username cannot change
     if form.validate_on_submit():
         try:
-            user_service.update_user(current_user, user, form.display_name.data, form.roles.data)
+            user_service.update_user(current_user, user, form.display_name.data or "", form.roles.data or [])
         except ValidationFailed as exc:
             flash(str(exc), "danger")
         else:

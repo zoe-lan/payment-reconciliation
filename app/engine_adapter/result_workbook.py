@@ -335,7 +335,7 @@ def _is_number(value: Any) -> bool:
 
 
 def _is_money_format(fmt: str | None) -> bool:
-    return bool(fmt) and "0.00" in fmt
+    return fmt is not None and "0.00" in fmt
 
 
 def _row_record(cells: tuple[Cell, ...], width: int) -> SheetRow:

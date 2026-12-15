@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 from flask import current_app
 from openpyxl import load_workbook
@@ -112,7 +113,7 @@ def load_reference(folder: Path, files: list[str], user: User) -> None:
         db.session.commit()
 
 
-def load_day(folder: Path, day: dict, maker: User, checker: User, opening: Path | None = None) -> Run:
+def load_day(folder: Path, day: dict[str, Any], maker: User, checker: User, opening: Path | None = None) -> Run:
     """One SD from upload to lock."""
     sd = date.fromisoformat(day["sd"])
     run, _ = runs.create(sd, maker)
@@ -126,6 +127,8 @@ def load_day(folder: Path, day: dict, maker: User, checker: User, opening: Path 
     engine_run = matching.start(run, maker)
     _engine_ok(engine_run, sd, "matching")
     match = results.current_match(run)
+    if match is None:
+        raise DemoLoadError(f"SD {sd:%d %b %Y}: matching left no result")
     reasons = {str(h["trans_number"]): h["reason"] for h in day["held_back"]}
     for trans_number, reason in reasons.items():
         decisions.save_final(
@@ -150,6 +153,8 @@ def load_day(folder: Path, day: dict, maker: User, checker: User, opening: Path 
     )
     db.session.commit()
     version = outstanding.latest_final(run)
+    if version is None:
+        raise DemoLoadError(f"SD {sd:%d %b %Y}: the final Outstanding Report was not stored")
     outstanding.save_reasons(
         run, {d.id: "Reason for holding the payment written in Comments" for d in version.diffs}, maker
     )

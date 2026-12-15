@@ -10,11 +10,11 @@ from typing import Any
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model
 from app.models.base import Money, OutstandingKind, enum_values, utcnow
 
 
-class OutstandingVersion(db.Model):
+class OutstandingVersion(Model):
     __tablename__ = "outstanding_version"
     __table_args__ = (CheckConstraint(f"kind IN ({enum_values(OutstandingKind)})", name="kind_valid"),)
 
@@ -29,10 +29,12 @@ class OutstandingVersion(db.Model):
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
-    diffs = relationship("OutstandingDiff", back_populates="version", cascade="all, delete-orphan")
+    diffs: Mapped[list[OutstandingDiff]] = relationship(
+        "OutstandingDiff", back_populates="version", cascade="all, delete-orphan"
+    )
 
 
-class OutstandingDiff(db.Model):
+class OutstandingDiff(Model):
     __tablename__ = "outstanding_diff"
     __table_args__ = (CheckConstraint("change_type IN ('added', 'removed', 'changed')", name="change_type_valid"),)
 
@@ -49,4 +51,4 @@ class OutstandingDiff(db.Model):
     reason_by_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"))
     reason_at: Mapped[datetime | None]
 
-    version = relationship("OutstandingVersion", back_populates="diffs")
+    version: Mapped[OutstandingVersion] = relationship("OutstandingVersion", back_populates="diffs")

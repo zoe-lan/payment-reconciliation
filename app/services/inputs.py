@@ -16,9 +16,10 @@ import tempfile
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 from flask import current_app
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from werkzeug.datastructures import FileStorage
 
 from app.engine_adapter import inputs as recognise
@@ -87,8 +88,8 @@ def fund_matrix_sheets() -> list[str]:
 # ------------------------------------------------------------------ what a run uses
 
 
-def _uses(stmt) -> list[tuple[RunInput, InputFile, date]]:
-    return [tuple(row) for row in db.session.execute(stmt)]
+def _uses(stmt: Select[RunInput, InputFile, date]) -> list[tuple[RunInput, InputFile, date]]:
+    return [(use, file, sd) for use, file, sd in db.session.execute(stmt)]
 
 
 def attached(run: Run, kind: FileType) -> list[RunInput]:
@@ -245,7 +246,7 @@ def _safe_name(file: InputFile) -> str:
     return name or f"{file.sha256[:12]}{Path(file.stored_path).suffix}"
 
 
-def manifest(files: dict[FileType, list[FileUse]]) -> list[dict]:
+def manifest(files: dict[FileType, list[FileUse]]) -> list[dict[str, Any]]:
     """What a run used, for the audit trail."""
     return [
         {
@@ -313,7 +314,7 @@ def _date_problem(run: Run, found: recognise.Identified) -> str | None:
         return f"This Outstanding Report is VD {d:%d %b %Y}; the run needs the previous working day's report."
     if found.kind in SHARED and d is None:
         return "The date of this file cannot be read from it or from its name."
-    if found.kind in SHARED and not (sd - WINDOW_BEFORE <= d <= sd + WINDOW_AFTER):
+    if found.kind in SHARED and d is not None and not (sd - WINDOW_BEFORE <= d <= sd + WINDOW_AFTER):
         return f"This file is dated {d:%d %b %Y}, outside the days used for SD {sd:%d %b %Y}."
     return None
 
@@ -332,7 +333,8 @@ def _attach(
     else:
         in_use = next((u for u in files_for(run)[kind] if u.file.id == stored.id), None)
         if in_use is not None:
-            where = "this run" if in_use.run_input.run_id == run.id else f"SD {in_use.origin_sd:%d %b %Y}"
+            here = in_use.run_input is not None and in_use.run_input.run_id == run.id
+            where = "this run" if here else f"SD {in_use.origin_sd:%d %b %Y}"
             return UploadResult(name, "duplicate", f"{label}: already uploaded for {where}.", kind)
         outcome = "added"
     db.session.flush()

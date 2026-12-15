@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model, db
 from app.models.base import MappingKind, MappingStatus, enum_values, utcnow
 
+if TYPE_CHECKING:
+    from app.models.file import InputFile
+    from app.models.user import User
 
-class MappingVersion(db.Model):
+
+class MappingVersion(Model):
     __tablename__ = "mapping_version"
     __table_args__ = (
         UniqueConstraint("kind", "version_no"),
@@ -32,12 +36,12 @@ class MappingVersion(db.Model):
     activated_by_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"))
     activated_at: Mapped[datetime | None]
 
-    input_file = relationship("InputFile")
-    uploaded_by = relationship("User", foreign_keys=[uploaded_by_id])
-    activated_by = relationship("User", foreign_keys=[activated_by_id])
+    input_file: Mapped[InputFile] = relationship("InputFile")
+    uploaded_by: Mapped[User | None] = relationship("User", foreign_keys=[uploaded_by_id])
+    activated_by: Mapped[User | None] = relationship("User", foreign_keys=[activated_by_id])
 
 
-class MappingChange(db.Model):
+class MappingChange(Model):
     """One row changed in the web on a Dealer Mapping sheet (5.5, US-30). Changes not yet submitted form the
     draft; submitting builds a new workbook version from the base version and these changes, which a checker
     then approves (US-31)."""
@@ -62,6 +66,6 @@ class MappingChange(db.Model):
     updated_by_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"))
     version_id: Mapped[int | None] = mapped_column(ForeignKey("mapping_version.id"))  # set when submitted
 
-    created_by = relationship("User", foreign_keys=[created_by_id])
-    updated_by = relationship("User", foreign_keys=[updated_by_id])
-    base_version = relationship("MappingVersion", foreign_keys=[base_version_id])
+    created_by: Mapped[User | None] = relationship("User", foreign_keys=[created_by_id])
+    updated_by: Mapped[User | None] = relationship("User", foreign_keys=[updated_by_id])
+    base_version: Mapped[MappingVersion] = relationship("MappingVersion", foreign_keys=[base_version_id])

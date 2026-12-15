@@ -10,11 +10,11 @@ from typing import Any
 from sqlalchemy import JSON, CheckConstraint, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model
 from app.models.base import Money, Side, enum_values
 
 
-class MatchGroup(db.Model):
+class MatchGroup(Model):
     __tablename__ = "match_group"
     __table_args__ = (CheckConstraint(f"side IN ({enum_values(Side)})", name="side_valid"),)
 
@@ -27,10 +27,12 @@ class MatchGroup(db.Model):
     bank_ref: Mapped[str | None] = mapped_column(String(64))
     total: Mapped[Decimal | None] = mapped_column(Money)
 
-    checks = relationship("CheckResult", back_populates="group", cascade="all, delete-orphan")
+    checks: Mapped[list[CheckResult]] = relationship(
+        "CheckResult", back_populates="group", cascade="all, delete-orphan"
+    )
 
 
-class CheckResult(db.Model):
+class CheckResult(Model):
     __tablename__ = "check_result"
     __table_args__ = (CheckConstraint("result IN ('pass', 'fail', 'skip')", name="result_valid"),)
 
@@ -41,10 +43,10 @@ class CheckResult(db.Model):
     actual: Mapped[str | None] = mapped_column(Text)
     result: Mapped[str] = mapped_column(String(8))
 
-    group = relationship("MatchGroup", back_populates="checks")
+    group: Mapped[MatchGroup] = relationship("MatchGroup", back_populates="checks")
 
 
-class TradeResult(db.Model):
+class TradeResult(Model):
     __tablename__ = "trade_result"
     __table_args__ = (
         CheckConstraint(f"side IN ({enum_values(Side)})", name="side_valid"),
@@ -72,10 +74,10 @@ class TradeResult(db.Model):
     pr_status: Mapped[str | None] = mapped_column(String(32))
     match_group_id: Mapped[int | None] = mapped_column(ForeignKey("match_group.id", ondelete="SET NULL"))
 
-    group = relationship("MatchGroup")
+    group: Mapped[MatchGroup | None] = relationship("MatchGroup")
 
 
-class ResultRow(db.Model):
+class ResultRow(Model):
     __tablename__ = "result_row"
     __table_args__ = (Index("ix_result_row_engine_run_sheet", "engine_run_id", "sheet", "row_no"),)
 

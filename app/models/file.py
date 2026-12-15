@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import JSON, BigInteger, CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model
 from app.models.base import FileType, enum_values, utcnow
 
+if TYPE_CHECKING:
+    from app.models.run import Run
+    from app.models.user import User
 
-class InputFile(db.Model):
+
+class InputFile(Model):
     __tablename__ = "input_file"
     __table_args__ = (CheckConstraint(f"file_type IN ({enum_values(FileType)})", name="file_type_valid"),)
 
@@ -27,10 +31,10 @@ class InputFile(db.Model):
     uploaded_by_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"))
     uploaded_at: Mapped[datetime] = mapped_column(default=utcnow)
 
-    uploaded_by = relationship("User")
+    uploaded_by: Mapped[User | None] = relationship("User")
 
 
-class RunInput(db.Model):
+class RunInput(Model):
     __tablename__ = "run_input"
     __table_args__ = (UniqueConstraint("run_id", "slot", "input_file_id"),)
 
@@ -41,5 +45,5 @@ class RunInput(db.Model):
     added_by_id: Mapped[int | None] = mapped_column(ForeignKey("user_account.id"))
     added_at: Mapped[datetime] = mapped_column(default=utcnow)
 
-    run = relationship("Run", back_populates="inputs")
-    input_file = relationship("InputFile")
+    run: Mapped[Run] = relationship("Run", back_populates="inputs")
+    input_file: Mapped[InputFile] = relationship("InputFile")

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from flask import current_app
 
@@ -80,7 +81,7 @@ def holidays_of(version: MappingVersion | None) -> readers.Holidays | None:
         return None
 
 
-def _info(use: FileUse) -> dict:
+def _info(use: FileUse) -> dict[str, Any]:
     return use.file.parse_info or {}
 
 
@@ -135,8 +136,9 @@ def _outstanding_row(run: Run, uses: list[FileUse], holidays: readers.Holidays |
         return row
     vd = uses[0].file.business_date
     if vd != expected:
-        row.status, row.note = CHECK, f"VD {_fmt(vd)}; the previous working day is {_fmt(expected)}"
-        warnings.append(f"Previous Outstanding Report is VD {_fmt(vd)}: Subscription will not run.")
+        shown = _fmt(vd) if vd else "unknown"
+        row.status, row.note = CHECK, f"VD {shown}; the previous working day is {_fmt(expected)}"
+        warnings.append(f"Previous Outstanding Report is VD {shown}: Subscription will not run.")
     else:
         row.status, row.note = READY, f"VD {_fmt(vd)}"
     return row

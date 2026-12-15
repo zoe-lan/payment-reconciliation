@@ -67,7 +67,7 @@ def editor_data(run: Run) -> dict[str, Any]:
     }
 
 
-def _clean(payload: dict[str, Any], known: dict[str, dict[str, list[dict[str, Any]]]]) -> dict:
+def _clean(payload: dict[str, Any], known: dict[str, dict[str, list[dict[str, Any]]]]) -> dict[str, Any]:
     """The posted rows, checked: known currencies and sections, editable fields only, rows of the base file
     referred to at most once."""
     currencies = payload.get("currencies")

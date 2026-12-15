@@ -290,7 +290,7 @@ class _TabWriter:
 
     def put(self, row: dict[str, Any], key: str) -> None:
         src, columns = row.get("src"), self.columns
-        if src in self.known:
+        if isinstance(src, int) and src in self.known:
             self._style(self.styles[src])
             values = list(self.keep[src])
         else:

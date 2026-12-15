@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model
 from app.models.base import DecisionSource, Side, enum_values, utcnow
 
+if TYPE_CHECKING:
+    from app.models.user import User
 
-class FinalDecision(db.Model):
+
+class FinalDecision(Model):
     __tablename__ = "final_decision"
     __table_args__ = (
         UniqueConstraint("run_id", "side", "trans_number"),
@@ -35,10 +39,10 @@ class FinalDecision(db.Model):
 
     __mapper_args__ = {"version_id_col": version}
 
-    decided_by = relationship("User")
+    decided_by: Mapped[User | None] = relationship("User")
 
 
-class LatePaymentDecision(db.Model):
+class LatePaymentDecision(Model):
     __tablename__ = "late_payment_decision"
     __table_args__ = (
         UniqueConstraint("run_id", "item_key"),

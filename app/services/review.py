@@ -68,7 +68,7 @@ def conditions(run: Run) -> list[Condition]:
     current = outstanding.is_current(final, run)
     detail = "Upload it" if final is None else "Upload it again (the close was run again)"
     found.append(Condition("Final Outstanding Report uploaded", current, "" if current else detail, "outstanding"))
-    if current:
+    if current and final is not None:
         balanced = final.sgd_difference == ZERO and final.usd_difference == ZERO
         found.append(
             Condition(
@@ -121,9 +121,10 @@ def approve(run: Run, user: User) -> OutstandingVersion:
     """Approve and lock; the final Outstanding Report becomes the official one (US-29)."""
     run_workflow.check(run, Action.APPROVE, user)
     final = outstanding.latest_final(run)
-    if not outstanding.is_current(final, run):
+    if final is None or not outstanding.is_current(final, run):
         raise ValidationFailed("The final Outstanding Report is not the current one.")
     run_workflow.perform(run, Action.APPROVE, user)
+    name = official_name(run)
     official = OutstandingVersion(
         run_id=run.id,
         kind=OutstandingKind.OFFICIAL.value,
@@ -131,7 +132,7 @@ def approve(run: Run, user: User) -> OutstandingVersion:
         engine_run_id=final.engine_run_id,
         sgd_difference=final.sgd_difference,
         usd_difference=final.usd_difference,
-        validation={"name": official_name(run), "final_version": final.id},
+        validation={"name": name, "final_version": final.id},
         created_by_id=user.id,
     )
     db.session.add(official)
@@ -141,7 +142,7 @@ def approve(run: Run, user: User) -> OutstandingVersion:
         "outstanding_version",
         official.id,
         run=run,
-        after={"name": official.validation["name"], "final_version": final.id},
+        after={"name": name, "final_version": final.id},
         user=user,
     )
     return official
@@ -215,13 +216,13 @@ def checklist(run: Run) -> Checklist:
                 "at": d.decided_at,
             }
         )
-    for d in db.session.scalars(select(LatePaymentDecision).where(LatePaymentDecision.run_id == run.id)):
+    for late in db.session.scalars(select(LatePaymentDecision).where(LatePaymentDecision.run_id == run.id)):
         found.late.append(
             {
-                "key": d.item_key,
-                "decision": "Confirmed" if d.decision == "confirm" else "Not this trade",
-                "bank_ref": d.bank_ref or "",
-                "reason": d.reason or "",
+                "key": late.item_key,
+                "decision": "Confirmed" if late.decision == "confirm" else "Not this trade",
+                "bank_ref": late.bank_ref or "",
+                "reason": late.reason or "",
             }
         )
     close = results.current_close(run)

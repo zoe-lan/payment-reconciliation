@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from werkzeug.exceptions import HTTPException
 
 from app.extensions import db
 from app.forms import ChangePasswordForm, LoginForm
@@ -18,11 +19,27 @@ bp = Blueprint("auth", __name__)
 
 
 def _safe_next(target: str | None) -> str:
-    if target:
-        parts = urlsplit(target)
-        if not parts.scheme and not parts.netloc and target.startswith("/"):
-            return target
-    return url_for("home.index")
+    """Where to go after sign-in: the page in `next` when it is a page of this application, else Home.
+
+    The address is rebuilt from the matched route, never passed on as given, so a crafted value (another
+    host, "//host", "/\\host", a static file) cannot send the user elsewhere."""
+    home = url_for("home.index")
+    if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return home
+    parts = urlsplit(target)
+    routes = current_app.url_map.bind_to_environ(request.environ)
+    try:
+        endpoint, values = routes.match(parts.path, method="GET")
+    except HTTPException:
+        return home
+    if endpoint == "static":
+        return home
+    # Query arguments go back through url_for; names starting with "_" (_external, _scheme...) would steer
+    # url_for itself, so they are dropped.
+    query = {
+        key: items for key, items in parse_qs(parts.query).items() if not key.startswith("_") and key not in values
+    }
+    return url_for(endpoint, **values, **query)
 
 
 @bp.route("/login", methods=["GET", "POST"])

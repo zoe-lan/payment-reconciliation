@@ -81,6 +81,9 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - name: Unit, integration and engine tests
+        env:
+          # pg_dump and pg_restore run inside the PostgreSQL container, so they match the server's version
+          TEST_PG_CLIENT: docker exec -i ${{ job.services.postgres.id }}
         # coverage is measured once, in the SQLite run
         run: pytest ${{ matrix.database == 'sqlite' && '--cov --cov-report=term-missing:skip-covered' || '' }}
       - name: Coverage summary

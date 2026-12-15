@@ -9,6 +9,7 @@ close does not run until every trade is final.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import select
 
@@ -45,7 +46,7 @@ def pnr_file_finals(file: InputFile) -> dict[str, dict[int, tuple[str, str]]]:
     }
 
 
-def files_used(engine_run: EngineRun) -> list[dict]:
+def files_used(engine_run: EngineRun) -> list[dict[str, Any]]:
     """The input files a web run used (recorded when it was started); empty for imported results."""
     entry = db.session.scalars(
         select(AuditLog).where(

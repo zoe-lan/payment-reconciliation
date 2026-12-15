@@ -55,7 +55,7 @@ design, matching rules and back-testing, the web application, testing and deploy
 | Live use of the rule engine, 10 days | 866 of 880 trades in scope reconciled automatically (98.4%) |
 | Web system vs command line, on a real day | 10,757 cells compared (results, closing workbook, Outstanding Report): 0 differences |
 | Demo month (fictitious data, below) | 21 settlement dates, 12,627 trades, 99.4% reconciled by the program, every day balanced to 0.00 and locked |
-| Software quality | 200+ automated tests plus 10 browser tests, 88% line and branch coverage, every change through a five-stage CI pipeline and CodeQL |
+| Software quality | 200+ automated tests plus 10 browser tests, 88% line and branch coverage, every change through a six-stage CI pipeline and CodeQL |
 
 ## The problem
 
@@ -159,7 +159,7 @@ Ten architecture decision records explain the main choices and the alternatives 
 | Web application | Workflow screens, background jobs with progress, role-based pages | Flask, Jinja2, SQLAlchemy, Alembic, Celery, Redis, Bootstrap, AG Grid, Chart.js |
 | Data and databases | 18-table schema, migrations, development on SQLite, production on PostgreSQL | PostgreSQL, SQLite |
 | Testing | Unit, integration, engine and end-to-end browser tests; coverage gate | pytest, Playwright, coverage.py |
-| DevSecOps | CI on every change; security lint; dependency audit; weekly dependency updates; code scanning | GitHub Actions, ruff (bandit rules), pip-audit, Dependabot, CodeQL |
+| DevSecOps | CI on every change; security lint; static type checks; dependency audit; weekly dependency updates; code scanning | GitHub Actions, ruff (bandit rules), mypy, pip-audit, Dependabot, CodeQL |
 | Operations | One-command environment; health endpoint; structured JSON logs with a request id | Docker Compose, gunicorn |
 
 ## Delivery approach
@@ -216,6 +216,7 @@ pytest                 # unit, integration and engine tests
 pytest --cov           # with line and branch coverage
 pytest -m e2e          # browser tests (python -m playwright install chromium first)
 pytest -m demo         # the whole demo month through the system (about 8 minutes)
+mypy                   # static type check of app/ (settings in pyproject.toml)
 ```
 
 ## Demo data

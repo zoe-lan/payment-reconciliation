@@ -9,6 +9,7 @@ relies on them (the VD of an Outstanding Report, the export time of a transactio
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -83,7 +84,7 @@ def _month(year: int, abbrev: str) -> date | None:
 
 def _sheet_names(path: Path) -> list[str]:
     if path.suffix.lower() == ".xls":
-        return list(pd.ExcelFile(path).sheet_names)
+        return [str(name) for name in pd.ExcelFile(path).sheet_names]
     wb = load_workbook(path, read_only=True)
     try:
         return list(wb.sheetnames)
@@ -242,7 +243,7 @@ def _reference(sheets: list[str], fund_matrix_sheets: list[str]) -> FileType | N
 
 
 def identify(
-    path: Path, original_name: str, *, run_sd: date | None = None, fund_matrix_sheets: list[str] = ()
+    path: Path, original_name: str, *, run_sd: date | None = None, fund_matrix_sheets: Sequence[str] = ()
 ) -> Identified:
     """Work out which input a file is. Raises NotRecognised with a short reason."""
     path = Path(path)

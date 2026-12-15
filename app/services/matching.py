@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import shutil
 from datetime import timedelta
+from typing import Any
 
 from flask import current_app
 from sqlalchemy import select
@@ -27,7 +28,7 @@ from app.models import (
     utcnow,
 )
 from app.services import audit, edit_lock, inputs, prerun, results, run_workflow, storage
-from app.services.errors import ConflictError, ValidationFailed
+from app.services.errors import ConflictError, ValidationFailed, WorkflowError
 from app.services.run_workflow import Action
 
 logger = logging.getLogger(__name__)
@@ -75,7 +76,11 @@ def start(run: Run, user: User) -> EngineRun:
     checks = prerun.run_checks(run)
     if not checks.ready:
         raise ValidationFailed("Cannot run yet: " + "; ".join(checks.blockers) + ".")
-    versions = inputs.reference_versions()
+    active_versions = inputs.reference_versions()
+    missing = [kind.value for kind, version in active_versions.items() if version is None]
+    if missing:
+        raise ValidationFailed("No active version of: " + ", ".join(missing) + ".")
+    versions = {kind: version for kind, version in active_versions.items() if version is not None}
     engine_run = EngineRun(
         run_id=run.id,
         kind=EngineRunKind.MATCH.value,
@@ -101,15 +106,14 @@ def start(run: Run, user: User) -> EngineRun:
 
     engine_run_id = engine_run.id
     task = run_matching.delay(engine_run_id)  # without Redis (eager mode) this runs to the end here
-    engine_run = db.session.get(EngineRun, engine_run_id)
-    db.session.refresh(engine_run)
+    engine_run = reload(engine_run_id)
     if engine_run.task_id is None and getattr(task, "id", None):
         engine_run.task_id = str(task.id)[:64]
         db.session.commit()
     return engine_run
 
 
-def _progress(engine_run: EngineRun):
+def _progress(engine_run: EngineRun) -> runner.ProgressFn:
     def report(percent: int, message: str) -> None:
         engine_run.progress = max(engine_run.progress or 0, min(percent, 99))
         engine_run.message = message[:255]
@@ -118,7 +122,29 @@ def _progress(engine_run: EngineRun):
     return report
 
 
-def _fail(engine_run: EngineRun, reason: str) -> None:
+def versions_used(engine_run: EngineRun) -> dict[MappingKind, MappingVersion]:
+    """The reference-file versions recorded on the engine run."""
+    found: dict[MappingKind, MappingVersion] = {}
+    for kind, field in VERSION_FIELDS.items():
+        version = db.session.get(MappingVersion, getattr(engine_run, field))
+        if version is None:
+            raise runner.EngineRunError(f"The {kind.value} version recorded for this run is missing.")
+        found[kind] = version
+    return found
+
+
+def reload(engine_run_id: int) -> EngineRun:
+    """The engine run as stored now (the background job may have changed it)."""
+    engine_run = db.session.get(EngineRun, engine_run_id)
+    if engine_run is None:
+        raise WorkflowError(f"Engine run {engine_run_id} no longer exists.")
+    db.session.refresh(engine_run)
+    return engine_run
+
+
+def _fail(engine_run: EngineRun | None, reason: str) -> None:
+    if engine_run is None:  # the run was removed while the engine worked
+        return
     engine_run.status = EngineRunStatus.FAILED.value
     engine_run.error = reason[:4000]
     engine_run.message = (reason.strip().splitlines() or ["Failed"])[0][:255]
@@ -147,10 +173,7 @@ def execute(engine_run_id: int) -> None:
     run = engine_run.run
     report = _progress(engine_run)
     try:
-        versions = {
-            kind: db.session.get(MappingVersion, getattr(engine_run, field)) for kind, field in VERSION_FIELDS.items()
-        }
-        files = inputs.run_files(run, versions)
+        files = inputs.run_files(run, versions_used(engine_run))
         work = storage.root() / "work" / str(engine_run.id)
         if work.exists():
             shutil.rmtree(work)
@@ -191,7 +214,7 @@ def execute(engine_run_id: int) -> None:
         db.session.commit()
 
 
-def status_json(engine_run: EngineRun | None) -> dict:
+def status_json(engine_run: EngineRun | None) -> dict[str, Any]:
     if engine_run is None:
         return {"status": None}
     return {

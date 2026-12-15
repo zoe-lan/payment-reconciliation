@@ -91,9 +91,15 @@ def _place(source: Path, target: Path) -> None:
     shutil.copy2(source, target)
 
 
+class _Settings(configparser.ConfigParser):
+    """Engine settings, with key names kept as written (ConfigParser lower-cases them by default)."""
+
+    def optionxform(self, optionstr: str) -> str:
+        return optionstr
+
+
 def _read_template(template: Path) -> configparser.ConfigParser:
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.optionxform = str  # keep key names as written
+    parser = _Settings(interpolation=None)
     if not parser.read(template, encoding="utf-8"):
         raise EngineRunError(f"Engine settings not found: {template.name}")
     return parser
@@ -128,7 +134,7 @@ def prepare_work_folder(template: Path, work_dir: Path, files: RunFiles, cache_d
     for section in ("paths", "new_modules", "closing"):
         if not parser.has_section(section):
             parser.add_section(section)
-    values = {
+    values: dict[str, dict[str, object]] = {
         "paths": {
             "pr_folder": folder["pnr"],
             "pr_filename": PR_FILENAME,

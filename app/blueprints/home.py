@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from flask import Blueprint, render_template, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import select
@@ -24,7 +26,7 @@ def index():
         db.session.scalars(select(Run).where(Run.status == RunStatus.SUBMITTED.value).order_by(Run.sd))
     )
     open_by_status = {}
-    breakdown = {"stages": {}, "default": None}
+    breakdown: dict[str, Any] = {"stages": {}, "default": None}
     if latest is not None:
         engine_run = results.current_match(latest)
         open_by_status = results.not_finalised_by_status(latest, engine_run) if engine_run else {}

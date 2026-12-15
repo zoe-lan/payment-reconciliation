@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model, db
 from app.models.base import (
     EngineRunKind,
     EngineRunStatus,
@@ -19,8 +20,12 @@ from app.models.base import (
     utcnow,
 )
 
+if TYPE_CHECKING:
+    from app.models.file import RunInput
+    from app.models.user import User
 
-class Run(TimestampMixin, db.Model):
+
+class Run(TimestampMixin, Model):
     __tablename__ = "run"
     __table_args__ = (CheckConstraint(f"status IN ({enum_values(RunStatus)})", name="status_valid"),)
 
@@ -43,10 +48,12 @@ class Run(TimestampMixin, db.Model):
 
     __mapper_args__ = {"version_id_col": version}
 
-    maker = relationship("User", foreign_keys=[maker_id])
-    checker = relationship("User", foreign_keys=[checker_id])
-    inputs = relationship("RunInput", back_populates="run", cascade="all, delete-orphan")
-    engine_runs = relationship("EngineRun", back_populates="run", cascade="all, delete-orphan", order_by="EngineRun.id")
+    maker: Mapped[User | None] = relationship("User", foreign_keys=[maker_id])
+    checker: Mapped[User | None] = relationship("User", foreign_keys=[checker_id])
+    inputs: Mapped[list[RunInput]] = relationship("RunInput", back_populates="run", cascade="all, delete-orphan")
+    engine_runs: Mapped[list[EngineRun]] = relationship(
+        "EngineRun", back_populates="run", cascade="all, delete-orphan", order_by="EngineRun.id"
+    )
 
     @property
     def status_enum(self) -> RunStatus:
@@ -68,7 +75,7 @@ class Run(TimestampMixin, db.Model):
         return db.session.scalars(stmt).first()
 
 
-class EngineRun(db.Model):
+class EngineRun(Model):
     __tablename__ = "engine_run"
     __table_args__ = (
         CheckConstraint(f"kind IN ({enum_values(EngineRunKind)})", name="kind_valid"),
@@ -95,4 +102,4 @@ class EngineRun(db.Model):
     error: Mapped[str | None] = mapped_column(Text)
     superseded: Mapped[bool] = mapped_column(default=False)
 
-    run = relationship("Run", back_populates="engine_runs")
+    run: Mapped[Run] = relationship("Run", back_populates="engine_runs")

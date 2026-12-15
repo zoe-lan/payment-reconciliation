@@ -14,6 +14,7 @@ import tempfile
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import select
 from werkzeug.datastructures import FileStorage
@@ -150,15 +151,18 @@ def store_final(
     """Read, check and store a final report file (uploaded, or written from the browser editor)."""
     try:
         final = outstanding_file.read(temp)
-        draft = outstanding_file.read(closing.output_file(run, "outstanding_draft"))
+        draft_path = closing.output_file(run, "outstanding_draft")
+        if draft_path is None:
+            raise outstanding_file.OutstandingFileError("The draft of this close is missing: run the close again.")
+        draft = outstanding_file.read(draft_path)
     except outstanding_file.OutstandingFileError as err:
         raise ValidationFailed(str(err)) from err
     closing_balance = outstanding_file.closing_balances(_bank_statement_path(run), run.sd)
     totals = final.totals()
-    difference = {
-        c: (totals.get(c, ZERO) - closing_balance[c]) if closing_balance.get(c) is not None else None
-        for c in outstanding_file.CURRENCIES
-    }
+    difference: dict[str, Decimal | None] = {}
+    for c in outstanding_file.CURRENCIES:
+        balance = closing_balance.get(c)
+        difference[c] = totals.get(c, ZERO) - balance if balance is not None else None
     stored = storage.store_input(temp, FileType.OUTSTANDING_FINAL, business_date=run.sd, original_name=name, user=user)
 
     previous = latest_final(run)
@@ -221,7 +225,7 @@ def store_final(
     return version
 
 
-def _reasons_from(version: OutstandingVersion) -> dict[tuple, tuple]:
+def _reasons_from(version: OutstandingVersion) -> dict[tuple[Any, ...], tuple[Any, ...]]:
     """Reasons already written for the same difference in the previous upload are kept."""
     return {
         (d.row_key, d.section, d.change_type, repr(d.draft_value), repr(d.final_value)): (

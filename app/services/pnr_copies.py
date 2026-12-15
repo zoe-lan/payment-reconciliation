@@ -38,7 +38,9 @@ def earlier_writes(run: Run) -> dict[date, final_pnr.Writes]:
     for sd, file in inputs.earlier_pnr(run).items():
         earlier = results.get_run(sd)
         match = results.current_match(earlier) if earlier else None
-        used = finals.pnr_used(earlier, match) if match else None
+        if earlier is None or match is None:
+            continue
+        used = finals.pnr_used(earlier, match)
         if used is None or used.id != file.id:
             continue
         writes = finals.writes_for_close(earlier, match)

@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 
 from app import ui_colours
 from app.engine_adapter import engine_statuses
@@ -275,7 +275,9 @@ def figures_for(runs: list[Run]) -> dict[int, RunFigures]:
     by_id = {r.id: r for r in runs}
     for run_id, er_id in match_ids.items():
         engine_run = db.session.get(EngineRun, er_id)
-        result[run_id].not_finalised = sum(finals.open_by_status(by_id[run_id], engine_run).values())
+        if engine_run is not None:
+            open_counts = finals.open_by_status(by_id[run_id], engine_run)
+            result[run_id].not_finalised = sum(open_counts.values())
 
     versions = db.session.execute(
         select(EngineRun.id, MappingVersion.version_no)
@@ -449,7 +451,7 @@ def trade_detail(engine_run: EngineRun, side: str, trans_number: str, run: Run |
     return detail
 
 
-def _related_source_rows(engine_run: EngineRun, trade: TradeResult, group: MatchGroup | None) -> list[dict]:
+def _related_source_rows(engine_run: EngineRun, trade: TradeResult, group: MatchGroup | None) -> list[dict[str, Any]]:
     """Rows of the source sheets that mention the trade, or carry its bank reference."""
     refs = {r for r in [trade.remarks, group.bank_ref if group else None, *(trade.suggested_refs or [])] if r}
     wanted_tr = trade.trans_number
@@ -572,7 +574,7 @@ def stage_breakdown(run: Run) -> dict[str, Any]:
     return {"stages": stages, "default": reached[-1] if reached else None}
 
 
-def runs_with_figures(stmt) -> list[tuple[Run, RunFigures]]:
+def runs_with_figures(stmt: Select[Run]) -> list[tuple[Run, RunFigures]]:
     runs = list(db.session.scalars(stmt))
     figures = figures_for(runs)
     return [(r, figures[r.id]) for r in runs]

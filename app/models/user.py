@@ -10,11 +10,11 @@ from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.extensions import db
+from app.extensions import Model
 from app.models.base import Role, TimestampMixin, enum_values
 
 
-class User(UserMixin, TimestampMixin, db.Model):
+class User(UserMixin, TimestampMixin, Model):
     # "user" is a reserved word in PostgreSQL, hence user_account
     __tablename__ = "user_account"
 
@@ -67,7 +67,7 @@ class User(UserMixin, TimestampMixin, db.Model):
             self.roles.append(UserRole(role=name))
 
 
-class UserRole(db.Model):
+class UserRole(Model):
     __tablename__ = "user_role"
     __table_args__ = (
         UniqueConstraint("user_id", "role"),

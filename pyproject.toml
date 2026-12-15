@@ -24,6 +24,36 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
 [tool.ruff.lint.isort]
 known-first-party = ["app", "recon"]
 
+[tool.mypy]
+# Static type check of the web application (app/). The engine (engine/recon) is the validated v0.5 code with
+# its own suites; it is read for its signatures only.
+python_version = "3.14"
+files = ["app"]
+mypy_path = "engine"
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+# The service layer holds the business rules: every function fully annotated.
+module = "app.services.*"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_any_generics = true
+warn_return_any = true
+
+[[tool.mypy.overrides]]
+module = "recon.*"
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+# Libraries without type information
+module = ["celery.*", "flask_login.*", "flask_migrate.*", "flask_wtf.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "engine"]

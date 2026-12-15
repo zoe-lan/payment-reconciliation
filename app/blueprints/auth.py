@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
@@ -36,7 +37,7 @@ def _safe_next(target: str | None) -> str:
         return home
     # Query arguments go back through url_for; names starting with "_" (_external, _scheme...) would steer
     # url_for itself, so they are dropped.
-    query = {
+    query: dict[str, Any] = {
         key: items for key, items in parse_qs(parts.query).items() if not key.startswith("_") and key not in values
     }
     return url_for(endpoint, **values, **query)
@@ -48,7 +49,7 @@ def login():
         return redirect(url_for("home.index"))
     form = LoginForm()
     if form.validate_on_submit():
-        result = auth_service.authenticate(form.username.data, form.password.data)
+        result = auth_service.authenticate(form.username.data or "", form.password.data or "")
         if result.outcome == auth_service.LoginOutcome.OK:
             session.clear()
             login_user(result.user)
@@ -78,7 +79,7 @@ def change_password():
     if form.validate_on_submit():
         user = current_user._get_current_object()
         try:
-            auth_service.change_password(user, form.current_password.data, form.new_password.data)
+            auth_service.change_password(user, form.current_password.data or "", form.new_password.data or "")
         except ValidationFailed as exc:
             flash(str(exc), "danger")
         else:

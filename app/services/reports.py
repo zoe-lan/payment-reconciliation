@@ -232,7 +232,7 @@ def _public_holidays() -> set[date]:
 def _late(sd: date | None, until: date, holidays: set[date]) -> int | None:
     if sd is None:
         return None
-    return max(business_days_between(sd, until, holidays), 0)
+    return max(int(business_days_between(sd, until, holidays)), 0)
 
 
 def _copy(d: TradeDelay, **changes: Any) -> TradeDelay:
@@ -242,8 +242,7 @@ def _copy(d: TradeDelay, **changes: Any) -> TradeDelay:
 def delays(p: Period) -> Delays:
     """US-34: every CNR and DNR trade — open on the last report of the range, or resolved within the range —
     with its SD and how many business days late it is (or was when it left the report)."""
-    in_range = [(r, _report_of(r)) for r in runs_in(p)]
-    in_range = [(r, v) for r, v in in_range if v is not None]
+    in_range = [(r, v) for r in runs_in(p) if (v := _report_of(r)) is not None]
     if not in_range:
         return Delays()
     before = None
@@ -348,7 +347,7 @@ class DealerRow:
     trades: int = 0
     exceptions: int = 0
     late: int = 0
-    by_status: Counter = field(default_factory=Counter)
+    by_status: Counter[str] = field(default_factory=Counter)
     delayed: list[int] = field(default_factory=list)  # business days late of its CNR / DNR trades
 
     @property
@@ -405,12 +404,12 @@ def dealers(p: Period, found_delays: Delays | None = None) -> list[DealerRow]:
                 late_trs.append(item.trs[0])
     if late_trs:
         dealer_of = {}
-        stmt = (
+        dealer_stmt = (
             select(TradeResult.trans_number, TradeResult.dealer_account, TradeResult.dealer_name)
             .where(TradeResult.trans_number.in_(set(late_trs)))
             .order_by(TradeResult.id)
         )
-        for trans_number, account, name in db.session.execute(stmt):
+        for trans_number, account, name in db.session.execute(dealer_stmt):
             dealer_of[trans_number] = (account, name)  # the latest result wins
         for tr in late_trs:
             row_for(*dealer_of.get(tr, (None, None))).late += 1
@@ -473,9 +472,9 @@ def controls(p: Period) -> Controls:
     the Outstanding draft, and the hours from the first matching to the lock."""
     runs = runs_in(p)
     ids = [r.id for r in runs]
-    manual: Counter = Counter()
-    overrides: Counter = Counter()
-    returns: Counter = Counter()
+    manual: Counter[int] = Counter()
+    overrides: Counter[int] = Counter()
+    returns: Counter[int] = Counter()
     started: dict[int, datetime] = {}
     if ids:
         for run_id, action, after, at in db.session.execute(

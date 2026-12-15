@@ -10,18 +10,19 @@ from __future__ import annotations
 import logging
 import shutil
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 from flask import current_app
 
 from app.engine_adapter import final_pnr, runner
-from app.engine_adapter.closing_workbook import read_closing_workbook
+from app.engine_adapter.closing_workbook import ParsedClosing, read_closing_workbook
 from app.engine_adapter.result_workbook import ResultFileError
 from app.extensions import db
 from app.models import (
     EngineRun,
     EngineRunKind,
     EngineRunStatus,
-    MappingVersion,
     OutstandingKind,
     OutstandingVersion,
     Run,
@@ -92,6 +93,8 @@ def start(run: Run, user: User) -> EngineRun:
     if not found.ready:
         raise ValidationFailed("Cannot close yet: " + "; ".join(found.blockers) + ".")
     match = results.current_match(run)
+    if match is None:
+        raise ValidationFailed("Run matching first.")
     engine_run = EngineRun(
         run_id=run.id,
         kind=EngineRunKind.CLOSE.value,
@@ -117,8 +120,7 @@ def start(run: Run, user: User) -> EngineRun:
 
     engine_run_id = engine_run.id
     task = run_close.delay(engine_run_id)
-    engine_run = db.session.get(EngineRun, engine_run_id)
-    db.session.refresh(engine_run)
+    engine_run = matching.reload(engine_run_id)
     if engine_run.task_id is None and getattr(task, "id", None):
         engine_run.task_id = str(task.id)[:64]
         db.session.commit()
@@ -143,10 +145,7 @@ def execute(engine_run_id: int) -> None:
         pnr_file = finals.pnr_used(run, match) if match else None
         if match is None or pnr_file is None:
             raise runner.EngineRunError("The matching result or its P&R record is no longer current.")
-        versions = {
-            kind: db.session.get(MappingVersion, getattr(engine_run, field)) for kind, field in VERSION_FIELDS.items()
-        }
-        files = inputs.run_files(run, versions)
+        files = inputs.run_files(run, matching.versions_used(engine_run))
         work = storage.root() / "work" / str(engine_run.id)
         if work.exists():
             shutil.rmtree(work)
@@ -166,6 +165,8 @@ def execute(engine_run_id: int) -> None:
             log=lambda line: logger.info("close %s: %s", engine_run_id, line),
         )
         report(94, "Saving the results")
+        if draft is None:
+            raise runner.EngineRunError("The close wrote no Outstanding Report draft: some trades are not final.")
         named = draft.with_name(inputs.outstanding_report_name(run, " - DRAFT"))
         if named != draft:  # the engine writes one fixed code in the draft's name
             draft = draft.replace(named)
@@ -186,7 +187,7 @@ def execute(engine_run_id: int) -> None:
         db.session.commit()
 
 
-def _save(run: Run, engine_run: EngineRun, parsed, files, user: User | None) -> None:
+def _save(run: Run, engine_run: EngineRun, parsed: ParsedClosing, files: list[Path | None], user: User | None) -> None:
     results.save_sheets(engine_run, parsed.sheets)
     stored = [storage.save_output(run.sd, engine_run.id, f) for f in files if f is not None]
     for earlier in run.engine_runs:
@@ -225,7 +226,7 @@ def _save(run: Run, engine_run: EngineRun, parsed, files, user: User | None) -> 
     )
 
 
-def output_file(run: Run, kind: str):
+def output_file(run: Run, kind: str) -> Path | None:
     """A file produced for the run: the result workbook, or one of the latest close's files."""
     if kind == "result":
         match = results.current_match(run)
@@ -244,13 +245,13 @@ def output_file(run: Run, kind: str):
     return None
 
 
-def summary(run: Run) -> dict:
+def summary(run: Run) -> dict[str, Any]:
     """Facts of the latest close for the Close page (balances, rows deleted, items to check)."""
     close = results.current_close(run)
     if close is None:
         return {}
     found = results.sheet(close, "closing_summary")
-    facts = {"engine_run": close, "balances": [], "deleted": None, "please_check": []}
+    facts: dict[str, Any] = {"engine_run": close, "balances": [], "deleted": None, "please_check": []}
     if not found:
         return facts
     _, rows = found

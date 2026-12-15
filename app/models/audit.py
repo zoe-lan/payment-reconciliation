@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import JSON, ForeignKey, Index, String, Text, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.extensions import db
+from app.extensions import Model
 from app.models.base import utcnow
 
+if TYPE_CHECKING:
+    from app.models.user import User
 
-class AuditLog(db.Model):
+
+class AuditLog(Model):
     __tablename__ = "audit_log"
     __table_args__ = (Index("ix_audit_log_run_at", "run_id", "at"),)
 
@@ -28,7 +31,7 @@ class AuditLog(db.Model):
     reason: Mapped[str | None] = mapped_column(Text)
     ip_address: Mapped[str | None] = mapped_column(String(45))
 
-    user = relationship("User")
+    user: Mapped[User | None] = relationship("User")
 
 
 class AuditLogImmutableError(RuntimeError):
@@ -45,7 +48,7 @@ def _block_delete(mapper, connection, target):  # noqa: ARG001
     raise AuditLogImmutableError("Audit log entries cannot be deleted.")
 
 
-class EditLock(db.Model):
+class EditLock(Model):
     __tablename__ = "edit_lock"
 
     run_id: Mapped[int] = mapped_column(ForeignKey("run.id", ondelete="CASCADE"), primary_key=True)
@@ -54,4 +57,4 @@ class EditLock(db.Model):
     heartbeat_at: Mapped[datetime] = mapped_column(default=utcnow)
     expires_at: Mapped[datetime]
 
-    user = relationship("User")
+    user: Mapped[User] = relationship("User")

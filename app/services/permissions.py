@@ -3,23 +3,27 @@ locked runs, edit locks) so a crafted request is refused even without the button
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import wraps
+from typing import ParamSpec, TypeVar
 
 from flask import abort
 from flask_login import current_user, login_required
 
 from app.models import Role
 
+P = ParamSpec("P")
+R = TypeVar("R")
 
-def roles_required(*roles: Role | str):
-    def decorator(view):
-        @wraps(view)
-        @login_required
-        def wrapper(*args, **kwargs):
+
+def roles_required(*roles: Role | str) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    def decorator(view: Callable[P, R]) -> Callable[P, R]:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             if not current_user.has_role(*roles):
                 abort(403)
             return view(*args, **kwargs)
 
-        return wrapper
+        checked: Callable[P, R] = wraps(view)(login_required(wrapper))
+        return checked
 
     return decorator

@@ -15,7 +15,7 @@ gunicorn>=23.0
 
 # Background jobs
 celery>=5.5
-redis>=5.0
+redis>=8.2.1
 
 # PostgreSQL driver (demo and server environments)
 psycopg[binary]>=3.3.10

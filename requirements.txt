@@ -23,7 +23,7 @@ jinja2==3.1.6
 kombu==5.7.0
 mako==1.4.3
 markupsafe==3.0.4
-numpy==2.5.5
+numpy==2.4.6
 openpyxl==3.1.5
 pandas==3.1.2
 pdfminer-six==20260107
@@ -38,7 +38,7 @@ pydantic-core==2.50.5
 pypdfium2==5.15.2
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
-redis==8.2.0
+redis==8.2.1
 six==1.17.0
 sqlalchemy==2.1.10
 typing-extensions==4.16.0

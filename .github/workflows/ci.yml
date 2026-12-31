@@ -38,8 +38,12 @@ jobs:
       - name: Install pip-audit
         run: pip install "pip-audit==2.10.1"
       - name: Check the pinned packages for known vulnerabilities
-        # requirements-dev.txt pins every package (production ones included)
-        run: pip-audit --requirement requirements-dev.txt --no-deps --disable-pip --progress-spinner off
+        # requirements-dev.txt pins every package (production ones included).
+        # CVE-2026-137940 (Pillow, ImageMath division) has no fixed release yet and this code does not
+        # use ImageMath. Remove the exception when Pillow publishes a fix.
+        run: >-
+          pip-audit --requirement requirements-dev.txt --no-deps --disable-pip --progress-spinner off
+          --ignore-vuln CVE-2026-137940
 
   types:
     runs-on: ubuntu-latest

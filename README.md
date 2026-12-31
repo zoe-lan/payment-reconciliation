@@ -175,7 +175,7 @@ Ten architecture decision records explain the main choices and the alternatives 
 5. **Prove it.** Parity test against the engine, automated tests on two databases, browser tests of the
    approval flow.
 
-Status: built and tested. User acceptance testing and a parallel run beside the existing process are next.
+Status: built, tested and accepted by users. A parallel run beside the existing process is under way.
 
 ## Try it
 
